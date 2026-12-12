@@ -155,6 +155,8 @@ footer .dati{grid-column:1/-1;border-top:1px solid var(--filo);padding-top:1.4re
 @media(max-width:899px){footer{grid-template-columns:1fr}}
 .testa:not(.piena) .marchio{visibility:hidden}
 .epoche button:last-child{left:auto!important;right:0;white-space:nowrap}
+/* sotto i 1440 pixel i nomi delle epoche si toccherebbero: resta solo quello scelto */
+@media(min-width:900px) and (max-width:1439px){.epoche button{display:none;white-space:nowrap}.epoche .ora{display:block}}
 @media(max-width:899px){.cielo{bottom:36%}.macchina::before{background:linear-gradient(180deg,rgba(7,9,17,.7) 0,rgba(7,9,17,.25) 22%,rgba(7,9,17,.2) 34%,rgba(7,9,17,.82) 50%,var(--notte) 63%)}}
 
 /* pagine interne */
