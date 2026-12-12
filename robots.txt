@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /apri/
+Sitemap: https://johannes1979i.github.io/portali-di-luce-sito/sitemap.xml

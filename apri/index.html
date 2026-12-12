@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Video del portale · Portali di luce</title>
+<style>
+@font-face{font-family:Fraunces;src:url(../caratteri/Fraunces-Regular.woff2)}@font-face{font-family:Fraunces;font-weight:600;src:url(../caratteri/Fraunces-SemiBold.woff2)}@font-face{font-family:Fraunces;font-style:italic;src:url(../caratteri/Fraunces-Italic.woff2)}
+@font-face{font-family:Manrope;src:url(../caratteri/InstrumentSans-Regular.woff2)}@font-face{font-family:Manrope;font-weight:600 700;src:url(../caratteri/InstrumentSans-Bold.woff2)}
+html,body{background:#05060c!important;margin:0;min-height:100%;color:#dfe4ec;font-family:Manrope,sans-serif}
+/* del lettore originale restano il quadro ed i comandi */
+#app{max-width:none!important;width:min(100%,calc((100vh - 76px)*16/9))!important;margin:0 auto!important;padding:0!important;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+#app>:not(.frame):not(.bar):not(.attesa),#recb{display:none!important}#app .frame{border-radius:0}#app .bar{padding:6px 12px}
+.attesa{text-align:center;padding:2rem}a{color:#ffd27a}
+</style></head>
+<body><main class="band" id="app"><p class="attesa">Il portale si sta aprendo…</p></main>
+<script>
+// Il lettore e i video vivono nel sito dei QR (repository portali-di-luce-video): qui si caricano da lì, così sono sempre gli ultimi.
+(async()=>{
+ const qui=new URL('..',location.href),p=new URLSearchParams(location.search).get('p')||'',c=await fetch(new URL('stile/lettore.json',qui)).then(r=>r.json()),app=document.getElementById('app');
+ if(!c.aperti.includes(p)){app.firstChild.innerHTML='Questo portale si apre leggendo il libro.';return}
+ await Promise.all([...document.fonts].map(f=>f.load())).catch(()=>{});
+ const b=document.createElement('base');b.href=c.video+p+'/';document.head.append(b);
+ const l=document.createElement('link');l.rel='stylesheet';l.href='../motore/motore.css';document.head.prepend(l);
+ const js=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.body.append(e)});
+ try{await js('../motore/mondo.js');await js('../motore/kit.js');await js('portale.js');await js('../motore/motore.js')}
+ catch(e){app.innerHTML='<p class="attesa">Il video non si è caricato. Controlla la connessione e riprova.</p>'}
+})();
+</script></body></html>

@@ -1,0 +1,39 @@
+(()=>{const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// indirizzo email composto qui, così i programmi che raccolgono indirizzi non lo trovano nella pagina
+$$('.posta').forEach(a=>{const{u,d,o,c}=a.dataset,q=[o&&'subject='+encodeURIComponent(o),c&&'body='+encodeURIComponent(c)].filter(Boolean).join('&');a.href='mailto:'+u+'@'+d+(q?'?'+q:'');if(a.dataset.mostra!==undefined)a.textContent=u+'@'+d});
+// menu
+const ap=$('.apri'),me=$('.menu');if(ap){const f=x=>{me.classList.toggle('su',x);ap.parentNode.classList.toggle('su',x);ap.setAttribute('aria-expanded',x);ap.textContent=x?'Chiudi':'Menu';document.body.style.overflow=x?'hidden':''};
+ ap.onclick=()=>f(!me.classList.contains('su'));addEventListener('keydown',e=>{if(e.key==='Escape'&&me.classList.contains('su')){f(false);ap.focus()}});matchMedia('(min-width:900px)').addEventListener('change',()=>f(false))}
+// trailer: il video si scarica solo al clic
+$$('.trailer').forEach(t=>$('button',t).onclick=()=>{const v=document.createElement('video');v.src=t.dataset.video;v.controls=v.autoplay=true;v.playsInline=true;v.poster=$('img',t).src;v.setAttribute('aria-label','Trailer di Portali di luce');t.replaceChildren(v);v.play().catch(()=>{});v.focus()});
+// le porte si aprono quando entrano nello schermo
+if('IntersectionObserver'in window){const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vista');io.unobserve(e.target)}}),{threshold:.45});$$('.porta').forEach(p=>io.observe(p))}else $$('.porta').forEach(p=>p.classList.add('vista'));
+// il video di un portale si apre a tutta pagina
+$$('[data-portale]').forEach(b=>b.onclick=()=>{const d=document.createElement('dialog');d.setAttribute('aria-label','Video del portale');d.innerHTML='<button class="chiudi" type="button">Chiudi</button><iframe title="Video del portale" allow="autoplay; fullscreen" allowfullscreen src="../../apri/?p='+b.dataset.portale+'"></iframe>';
+ document.body.append(d);$('.chiudi',d).onclick=()=>d.close();d.onclose=()=>{d.remove();document.body.style.overflow='';b.focus()};document.body.style.overflow='hidden';d.showModal()});
+// ricerca tra i portali
+const ce=$('#cerca');if(ce){const li=$$('.epoca li'),co=$('#conta'),pu=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');li.forEach(l=>l.c=pu(l.dataset.c));
+ ce.oninput=()=>{const q=pu(ce.value.trim()).split(/\s+/).filter(Boolean);let n=0;li.forEach(l=>{l.hidden=!q.every(x=>l.c.includes(x));n+=!l.hidden});$$('.epoca').forEach(e=>e.hidden=!$$('li',e).some(l=>!l.hidden));co.textContent=!q.length?'':n===1?'Un portale':n?n+' portali':'Nessun portale: prova con un’altra parola.'}}
+// galleria a schermo intero
+const lu=$('.lume');if(lu){const b=$$('.muro button'),im=$('img',lu);let i=0;const va=j=>{i=(j+b.length)%b.length;const x=b[i],g=$('img',x);im.src='../foto/'+x.dataset.f+'-2000.webp';im.alt=g.alt;$('strong',lu).textContent=g.alt;$('.dati',lu).textContent=x.dataset.s;$('a',lu).href=x.dataset.u};
+ b.forEach((x,j)=>x.onclick=()=>{va(j);lu.showModal()});$('.chiudi',lu).onclick=()=>lu.close();$$('[data-v]',lu).forEach(x=>x.onclick=()=>va(i+ +x.dataset.v));lu.addEventListener('keydown',e=>{if(e.key==='ArrowRight')va(i+1);if(e.key==='ArrowLeft')va(i-1)});
+ let x0;im.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});im.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)va(i+(d<0?1:-1))});lu.onclose=()=>{im.removeAttribute('src');b[i].focus()}}
+// la macchina della luce
+const m=$('.macchina');if(!m||!window.PORTALI)return;
+const D=window.PORTALI,E=window.PARTI,inp=$('input',m),tac=$$('.tacche i',m),ep=$$('.epoche button',m),im=$$('.cielo img',m),fe=$('.ferma',m);
+let k=0,giro,fermo=calmo,att=0;
+const set=(s,t)=>{const e=$(s,m);e.textContent=t;const p=e.closest('.eq>span,.terra')||e;p.classList.remove('cambia');void p.offsetWidth;p.classList.add('cambia')};
+function mostra(i){const p=D[i-1];inp.value=i;inp.setAttribute('aria-valuetext','Portale '+p.n+', '+p.nome+', '+p.q);
+ tac.forEach((t,j)=>{const d=Math.abs(j-i+1);t.classList.toggle('ora',!d);t.classList.toggle('v1',d===1);t.classList.toggle('v2',d===2)});
+ ep.forEach((b,j)=>b.classList.toggle('ora',j===p.e));
+ $('#nome b',m).textContent=p.nome;set('[data-s]',p.s||'la sera della foto');set('[data-d]',p.d);set('[data-q]',p.q);$('[data-l]',m).textContent=p.inc?'la distanza, stima incerta':'la distanza';
+ set('[data-x]',p.x);$('[data-t]',m).textContent=p.t;const a=$('[data-a]',m);a.href='portali/'+p.id+'/';a.textContent=(p.z?'Guarda il portale ':'Apri il portale ')+p.n;
+ const id=++att,lato=innerWidth*devicePixelRatio>1100?2000:1000,n=new Image();n.onload=()=>{if(id!==att)return;const giu=im[k],su=im[k^=1];su.removeAttribute('srcset');su.src=n.src;su.style.objectPosition=p.f[0]+'% '+p.f[1]+'%';su.classList.add('on');giu.classList.remove('on')};
+ clearTimeout(mostra.t);mostra.t=setTimeout(()=>n.src='foto/'+p.n+'-'+lato+'.webp',mostra.pronto?110:0);mostra.pronto=1}
+const giri=[61,49,42,66,20,36,1,43,73];let g=0;
+function ferma(){fermo=true;clearInterval(giro);fe.hidden=true}
+tac[60].classList.add('ora');ep[3].classList.add('ora');im[0].style.objectPosition=D[60].f[0]+'% '+D[60].f[1]+'%';
+inp.addEventListener('input',()=>{ferma();mostra(+inp.value)});ep.forEach(b=>b.onclick=()=>{ferma();mostra(+b.dataset.v)});fe.onclick=ferma;
+if(!fermo){fe.hidden=false;giro=setInterval(()=>{if(document.hidden||m.getBoundingClientRect().bottom<200)return;mostra(giri[g=(g+1)%giri.length])},9000)}
+})();
