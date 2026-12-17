@@ -3,8 +3,10 @@ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // indirizzo email composto qui, così i programmi che raccolgono indirizzi non lo trovano nella pagina
 $$('.posta').forEach(a=>{const{u,d,o,c}=a.dataset,q=[o&&'subject='+encodeURIComponent(o),c&&'body='+encodeURIComponent(c)].filter(Boolean).join('&');a.href='mailto:'+u+'@'+d+(q?'?'+q:'');if(a.dataset.mostra!==undefined)a.textContent=u+'@'+d});
 // menu
-const ap=$('.apri'),me=$('.menu');if(ap){const f=x=>{me.classList.toggle('su',x);ap.parentNode.classList.toggle('su',x);ap.setAttribute('aria-expanded',x);ap.textContent=x?'Chiudi':'Menu';document.body.style.overflow=x?'hidden':''};
- ap.onclick=()=>f(!me.classList.contains('su'));addEventListener('keydown',e=>{if(e.key==='Escape'&&me.classList.contains('su')){f(false);ap.focus()}});matchMedia('(min-width:900px)').addEventListener('change',()=>f(false))}
+// il menù con tutti i contenuti: si chiude da solo quando si sceglie una voce (serve per i salti nella stessa pagina)
+const ap=$('.apri'),tu=$('#tutto');if(ap&&tu){ap.onclick=()=>{tu.showModal();document.body.style.overflow='hidden'};$('.chiudi-tutto',tu).onclick=()=>tu.close();
+ let scelto=null;tu.onclose=()=>{document.body.style.overflow='';if(scelto){const q=scelto.hash&&scelto.pathname===location.pathname&&document.querySelector(scelto.hash);scelto=null;if(q){q.scrollIntoView({behavior:calmo?'auto':'smooth'});q.querySelector('button')?.focus({preventScroll:true})}}else ap.focus({preventScroll:true})};
+ tu.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.classList.contains('posta'))return;if(a.hash&&a.pathname===location.pathname){e.preventDefault();history.pushState(null,'',a.hash)}scelto=a;tu.close()})}
 // trailer: il video si scarica solo al clic
 $$('.trailer').forEach(t=>$('button',t).onclick=()=>{const v=document.createElement('video');v.src=t.dataset.video;v.controls=v.autoplay=true;v.playsInline=true;v.poster=$('img',t).src;v.setAttribute('aria-label',t.dataset.nome||'Trailer di Portali di luce');t.replaceChildren(v);v.play().catch(()=>{});v.focus()});
 // le porte si aprono quando entrano nello schermo

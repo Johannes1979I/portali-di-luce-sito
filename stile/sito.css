@@ -38,15 +38,19 @@ p a,li a,dd a{text-decoration-color:var(--lux)}a:hover{color:var(--lux)}
 .menu ul{display:flex;gap:clamp(1rem,2.1vw,2rem)}
 .menu a{display:block;font:400 1rem/1 var(--dati);color:var(--argento);text-decoration:none;padding:.9rem 0;border-bottom:1px solid transparent}
 .menu a:hover,.menu a[aria-current]{border-color:var(--lux);color:var(--argento)}
-.apri{display:none}
-@media(max-width:899px){
- .apri{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;color:var(--argento);font:700 1rem var(--dati);padding:0 .2rem;cursor:pointer;z-index:31}
- .menu{position:fixed;inset:0;z-index:30;background:var(--notte);padding:5.5rem var(--bordo) 2rem;overflow:auto;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
- .menu.su{visibility:visible;opacity:1}.menu ul{flex-direction:column;gap:0}
- .menu a{font:400 2rem/1.2 var(--titoli);padding:.85rem 0;border-bottom:1px solid var(--filo)}
- .testa.su .marchio{z-index:31}
-}
-@media(min-width:900px){.menu .solo-m{display:none}}
+.menu{margin-left:auto}.menu .solo-m{display:none}
+@media(max-width:899px){.testa .menu{display:none}}
+/* il menù in alto a destra: tutti i contenuti */
+.apri{display:inline-flex;align-items:center;gap:.6em;min-height:44px;padding:.45em 1.15em;border:1px solid rgba(255,210,122,.55);border-radius:999px;background:rgba(7,9,17,.55);color:var(--argento);font:700 1rem/1 var(--dati);cursor:pointer;flex:none}
+.apri:hover,.apri:focus-visible{border-color:var(--lux);color:var(--lux)}.apri svg{width:1.05em;height:.75em;stroke:currentColor;stroke-width:2;fill:none}
+.tutto{overflow:auto;background:radial-gradient(ellipse at 80% 0,#151b30,var(--notte) 60%)}.tutto[open]{animation:tutto-su .25s ease-out}@keyframes tutto-su{from{opacity:0}}
+.tutto-testa{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.1rem var(--bordo)}
+.chiudi-tutto{min-height:44px;padding:.45em 1.15em;border:1px solid rgba(255,210,122,.55);border-radius:999px;background:none;color:var(--argento);font:700 1rem var(--dati);cursor:pointer}.chiudi-tutto:hover{border-color:var(--lux);color:var(--lux)}
+.gruppi{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2.2rem 3rem;max-width:80rem;padding:1.5rem var(--bordo) 4rem}
+.gruppi h2{font:700 .8rem var(--dati);letter-spacing:.14em;text-transform:uppercase;color:var(--lux);margin:0 0 .7rem}
+.gruppi ul{list-style:none;margin:0;padding:0}.gruppi a{display:block;font:400 1.3rem/1.25 var(--titoli);color:var(--argento);text-decoration:none;padding:.55rem 0;border-bottom:1px solid var(--filo)}
+.gruppi a:hover,.gruppi a:focus-visible,.gruppi a[aria-current]{color:var(--lux)}
+#trailer,#canzone,#musiche,#virtuale,.epoca{scroll-margin-top:5rem}
 
 /* la macchina della luce */
 .macchina{position:relative;min-height:max(100svh,40rem);display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;overflow:hidden;padding:5.6rem 0 0}
