@@ -63,7 +63,24 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 #fine h2{font:400 40px/1.1 Fraunces,Georgia,serif;margin:0 0 10px}
 #vr{position:static!important;width:auto!important;left:auto!important;bottom:auto!important;font:700 14px Instrument,Arial,sans-serif!important;
   color:#1b1508!important;background:var(--oro)!important;border:0!important;border-radius:999px!important;padding:10px 16px!important;opacity:1!important}
+#joy{position:fixed;left:18px;bottom:84px;width:116px;height:116px;border-radius:50%;border:1px solid rgba(255,210,122,.6);
+  background:radial-gradient(rgba(22,14,8,.25),rgba(22,14,8,.6));z-index:3;touch-action:none;display:flex;align-items:center;justify-content:center}
+#joy[hidden]{display:none}
+#joy span{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1c8,#e0a947 70%);box-shadow:0 0 18px rgba(255,200,110,.6);pointer-events:none}
+#aiuto{position:fixed;left:50%;top:76px;transform:translateX(-50%);max-width:min(34rem,calc(100vw - 30px));text-align:center;z-index:3;pointer-events:none;
+  font:400 14px/1.45 Instrument,Arial,sans-serif;color:#f0e2c2;background:rgba(22,14,8,.72);border:1px solid rgba(255,210,122,.35);border-radius:14px;padding:8px 16px;
+  opacity:0;transition:opacity 1s}
+#aiuto.su{opacity:1}
+#sala-video{position:fixed;inset:0;z-index:6;display:none}
+#sala-video.su{display:block}
+#sala-video .velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(10,6,3,.35),rgba(6,4,2,.85))}
+#sala-video .schermo{position:absolute;left:50%;top:47%;width:min(92vw,calc(78vh * var(--ar)));aspect-ratio:var(--ar);transform:translate(-50%,-50%);
+  border:2px solid rgba(214,173,92,.9);border-radius:4px;box-shadow:0 0 0 6px rgba(40,25,12,.85),0 0 80px rgba(255,190,100,.35);background:#000;
+  transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+#sala-video iframe{display:block;width:100%;height:100%;border:0;background:#000}
+#salta{position:absolute;right:0;bottom:-58px}
 @media (max-width:700px){
+  #joy{bottom:66px;left:12px;width:104px;height:104px} .lungo{display:none}
   #scheda{left:12px;right:12px;width:auto;bottom:70px;max-height:44vh;padding:14px 16px}
   #comandi{bottom:12px;gap:6px} #comandi .bott{padding:8px 12px;white-space:nowrap}
   #scheda h2{font-size:22px} #scheda p{font-size:16px}
@@ -90,7 +107,12 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
   <button class="bott" id="indietro" type="button" aria-label="Foto precedente">◂ Indietro</button>
   <button class="bott" id="pausa" type="button">❚❚ Pausa</button>
   <button class="bott" id="avanti" type="button" aria-label="Foto seguente">Avanti ▸</button>
+  <button class="bott" id="guida" type="button" hidden>↺ <span class="lungo">Riprendi la </span>visita guidata</button>
 </div>
+<div id="joy" hidden aria-label="Cerchio per camminare"><span></span></div>
+<div id="aiuto" aria-live="polite"></div>
+<div id="sala-video" role="dialog" aria-label="Video del portale"><div class="velo"></div>
+  <div class="schermo"><iframe title="Video del portale" allow="autoplay; fullscreen"></iframe><button class="bott" id="salta" type="button">Salta ▸</button></div></div>
 <div id="fine"><div class="box"><h2>Sei tornato a casa</h2>
   <p>Ottanta portali, dal Permiano a questa notte. La luce che hai visto è partita quando accadeva tutto questo.</p>
   <p><button class="bott" id="ancora" type="button">Ricomincia il viaggio</button> <a class="bott" href="../" style="text-decoration:none;display:inline-block;line-height:20px">Torna alla mostra</a></p></div></div>
@@ -98,11 +120,13 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
   <div class="box">
     <h1 id="titolo-porta">Il viaggio nella mostra</h1>
     <p>Lux ti guida attraverso le ottanta foto del cielo di «Portali di luce». La biblioteca, a ogni era, diventa il mondo di quel tempo.</p>
-    <p class="piccolo">Circa quindici minuti, con la musica. Davanti a ogni foto il viaggio si ferma: leggi il cartellino, apri il video del portale, poi si riparte da solo. Trascina per guardarti intorno; barra spaziatrice per fermarti, frecce per andare avanti o indietro. Con il visore: «Entra nel visore», grilletto per andare avanti.</p>
+    <p class="piccolo">Circa quindici minuti, con la musica. Davanti a ogni foto il viaggio si ferma: leggi il cartellino, guarda il video del portale (con «Salta» si va avanti), poi si riparte da solo. Trascina per guardarti intorno, frecce ◂ ▸ per andare avanti o indietro. Puoi anche camminare da solo nella sala: W A S D o le frecce ↑ ↓, sul telefono il cerchio in basso; «Riprendi la visita guidata» ti riporta da Lux.</p>
+    <p class="piccolo">Con il visore: levetta sinistra per camminare, destra per girarti, grilletto verso il pavimento per saltare lì, verso una foto per il cartellino e, di nuovo, per la sua scena; A o X riprende la visita guidata.</p>
+    <p class="piccolo">Sopra la volta di vetro c'è il cielo vero di questo momento sopra l'Italia (stelle e costellazioni da d3-celestial di Olaf Frohn, Via Lattea da NASA/Goddard SVS).</p>
     <button class="bott" id="parti" type="button" disabled>Preparo la biblioteca…</button>
     <div class="stato" id="stato"></div>
   </div>
 </div>
-<script type="module" src="viaggio.js?v=5"></script>
+<script type="module" src="viaggio.js?v=8"></script>
 </body>
 </html>
