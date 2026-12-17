@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il viaggio nella mostra · Portali di luce</title>
+<meta name="description" content="Un viaggio guidato da Lux attraverso le ottanta foto del cielo di Portali di luce: una biblioteca antica che a ogni era si apre sul mondo di quel tempo. Si visita dal computer, dal telefono e con il visore.">
+<link rel="icon" href="../../icona.svg" type="image/svg+xml">
+<meta name="theme-color" content="#120b06">
+<style>
+@font-face{font-family:Fraunces;src:url(../../caratteri/Fraunces-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fraunces;font-style:italic;src:url(../../caratteri/Fraunces-Italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Crimson;src:url(../../caratteri/CrimsonPro-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Crimson;font-style:italic;src:url(../../caratteri/CrimsonPro-Italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Instrument;src:url(../../caratteri/InstrumentSans-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Instrument;font-weight:700;src:url(../../caratteri/InstrumentSans-Bold.woff2) format("woff2");font-display:swap}
+:root{--oro:#ffd27a;--crema:#f3ead8}
+html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--crema);font:400 18px/1.45 Crimson,Georgia,serif}
+#scena{position:fixed;inset:0}
+#scena canvas{display:block;touch-action:none;outline:none}
+.barra{position:fixed;left:0;right:0;top:0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px 18px;
+  background:linear-gradient(rgba(10,6,3,.75),transparent);pointer-events:none;z-index:3}
+.barra>*{pointer-events:auto}
+.casa{color:var(--crema);text-decoration:none;font:400 20px Fraunces,Georgia,serif}
+.casa small{display:block;font:400 12px Instrument,Arial,sans-serif;color:#cdb68b;letter-spacing:.08em;text-transform:uppercase}
+#dove{font:400 13px Instrument,Arial,sans-serif;color:#d8c49b;text-align:center;letter-spacing:.04em;margin-top:4px}
+#dove b{display:block;font:400 17px Fraunces,Georgia,serif;color:var(--crema);letter-spacing:0}
+.bott{font:700 14px Instrument,Arial,sans-serif;color:var(--oro);background:rgba(22,14,8,.72);border:1px solid rgba(255,210,122,.75);border-radius:999px;
+  padding:9px 16px;cursor:pointer;min-height:40px;backdrop-filter:blur(6px)}
+.bott:hover,.bott:focus-visible{background:var(--oro);color:#1b1508}
+.dx{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#comandi{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:3;opacity:0;transition:opacity .6s}
+#comandi.su{opacity:1}
+#scheda{position:fixed;right:22px;bottom:80px;width:min(25rem,calc(100vw - 44px));max-height:calc(100vh - 170px);overflow:auto;
+  padding:20px 22px 18px;background:linear-gradient(160deg,rgba(38,25,14,.86),rgba(18,11,6,.9));border:1px solid rgba(255,210,122,.38);
+  border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(10px);z-index:3;
+  opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s;pointer-events:none}
+#scheda.su{opacity:1;transform:none;pointer-events:auto}
+#scheda .num{font:700 11px Instrument,Arial,sans-serif;letter-spacing:.14em;color:#d9b56a;text-transform:uppercase}
+#scheda h2{font:400 27px/1.1 Fraunces,Georgia,serif;margin:4px 0 6px;color:#fbf4e6}
+#scheda .meta{font:400 13px/1.4 Instrument,Arial,sans-serif;color:#cdbb98;margin:0 0 10px}
+#scheda .part{font:italic 400 17px Crimson,Georgia,serif;color:var(--oro);margin:0 0 10px}
+#scheda h3{font:700 11px Instrument,Arial,sans-serif;letter-spacing:.14em;color:#d9b56a;margin:12px 0 3px}
+#scheda p{margin:0;font-size:17px;line-height:1.42;color:#eee3cc}
+#scheda .scatto{font:400 12px/1.5 Instrument,Arial,sans-serif;color:#b9a682;margin-top:12px;border-top:1px solid rgba(255,210,122,.2);padding-top:9px}
+#scheda .azioni{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#titolo{position:fixed;left:0;right:0;top:30%;text-align:center;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.4s;text-shadow:0 2px 30px rgba(0,0,0,.8)}
+#titolo.su{opacity:1}
+#titolo small{display:block;font:700 13px Instrument,Arial,sans-serif;letter-spacing:.3em;color:var(--oro);text-transform:uppercase}
+#titolo b{display:block;font:400 clamp(34px,6vw,64px)/1.1 Fraunces,Georgia,serif;margin:10px 0 8px;color:#fff8ea}
+#titolo i{font:italic 400 clamp(18px,2.4vw,26px) Crimson,Georgia,serif;color:#ead9b8}
+#porta{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;
+  background:radial-gradient(ellipse at 50% 60%,rgba(40,24,10,.55),rgba(6,4,2,.94) 70%)}
+#porta .box{max-width:31rem;margin:18px;text-align:center}
+#porta h1{font:400 clamp(34px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:0 0 12px;color:#fff6e4}
+#porta p{color:#e4d6ba;margin:.6em 0}
+#porta .piccolo{font:400 14px/1.5 Instrument,Arial,sans-serif;color:#bda77f}
+#porta .bott{font-size:17px;padding:13px 26px;margin-top:14px}
+#porta .stato{font:400 13px Instrument,Arial,sans-serif;color:#bda77f;margin-top:12px;min-height:1.4em}
+#fine{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:4;background:rgba(6,4,2,.55)}
+#fine.su{display:flex}
+#fine .box{text-align:center;max-width:30rem;margin:18px}
+#fine h2{font:400 40px/1.1 Fraunces,Georgia,serif;margin:0 0 10px}
+#vr{position:static!important;width:auto!important;left:auto!important;bottom:auto!important;font:700 14px Instrument,Arial,sans-serif!important;
+  color:#1b1508!important;background:var(--oro)!important;border:0!important;border-radius:999px!important;padding:10px 16px!important;opacity:1!important}
+@media (max-width:700px){
+  #scheda{left:12px;right:12px;width:auto;bottom:70px;max-height:44vh;padding:14px 16px}
+  #comandi{bottom:12px;gap:6px} #comandi .bott{padding:8px 12px;white-space:nowrap}
+  #scheda h2{font-size:22px} #scheda p{font-size:16px}
+  .casa{font-size:17px} #dove{display:none}
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scena"></div>
+<div class="barra">
+  <a class="casa" href="../">Portali di luce<small>Il viaggio nella mostra</small></a>
+  <div id="dove" aria-live="polite"></div>
+  <div class="dx"><button class="bott" id="suono" type="button">Musica: sì</button><span id="vrqui"></span></div>
+</div>
+<div id="titolo" aria-live="polite"><small></small><b></b><i></i></div>
+<aside id="scheda" aria-live="polite"></aside>
+<div id="comandi">
+  <button class="bott" id="indietro" type="button" aria-label="Foto precedente">◂ Indietro</button>
+  <button class="bott" id="pausa" type="button">❚❚ Pausa</button>
+  <button class="bott" id="avanti" type="button" aria-label="Foto seguente">Avanti ▸</button>
+</div>
+<div id="fine"><div class="box"><h2>Sei tornato a casa</h2>
+  <p>Ottanta portali, dal Permiano a questa notte. La luce che hai visto è partita quando accadeva tutto questo.</p>
+  <p><button class="bott" id="ancora" type="button">Ricomincia il viaggio</button> <a class="bott" href="../" style="text-decoration:none;display:inline-block;line-height:20px">Torna alla mostra</a></p></div></div>
+<div id="porta" role="dialog" aria-labelledby="titolo-porta">
+  <div class="box">
+    <h1 id="titolo-porta">Il viaggio nella mostra</h1>
+    <p>Lux ti guida attraverso le ottanta foto del cielo di «Portali di luce». La biblioteca, a ogni era, diventa il mondo di quel tempo.</p>
+    <p class="piccolo">Circa quindici minuti, con la musica. Davanti a ogni foto il viaggio si ferma: leggi il cartellino, apri il video del portale, poi si riparte da solo. Trascina per guardarti intorno; barra spaziatrice per fermarti, frecce per andare avanti o indietro. Con il visore: «Entra nel visore», grilletto per andare avanti.</p>
+    <button class="bott" id="parti" type="button" disabled>Preparo la biblioteca…</button>
+    <div class="stato" id="stato"></div>
+  </div>
+</div>
+<script type="module" src="viaggio.js?v=5"></script>
+</body>
+</html>

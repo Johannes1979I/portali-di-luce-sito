@@ -2,76 +2,11 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La mostra virtuale · Portali di luce</title>
-<meta name="description" content="Una biblioteca antica con le ottanta foto del cielo di Portali di luce, divise nelle sei epoche del libro. Si visita dal computer, dal telefono e con il visore.">
-<link rel="icon" href="../../icona.svg" type="image/svg+xml">
-<meta name="theme-color" content="#1a110a">
-<style>
-@font-face{font-family:Fraunces;src:url(../../caratteri/Fraunces-Regular.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Crimson;src:url(../../caratteri/CrimsonPro-Regular.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Crimson;font-style:italic;src:url(../../caratteri/CrimsonPro-Italic.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Crimson;font-weight:700;src:url(../../caratteri/CrimsonPro-Bold.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Instrument;src:url(../../caratteri/InstrumentSans-Regular.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Instrument;font-weight:700;src:url(../../caratteri/InstrumentSans-Bold.woff2) format("woff2");font-display:swap}
-html,body{margin:0;height:100%;background:#120c07;overflow:hidden;color:#f1e9d9;font:400 18px/1.45 Crimson,Georgia,serif}
-#scena{position:fixed;inset:0}
-#scena canvas{display:block;touch-action:none}
-.barra{position:fixed;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;
-  background:linear-gradient(rgba(18,12,7,.85),transparent);pointer-events:none;z-index:3}
-.barra *{pointer-events:auto}
-.barra a.casa{color:#f1e9d9;text-decoration:none;font:400 20px Fraunces,Georgia,serif}
-.barra a.casa small{display:block;font:400 13px Instrument,Arial,sans-serif;color:#c9b48c;letter-spacing:.06em;text-transform:uppercase}
-.bott{font:700 14px Instrument,Arial,sans-serif;color:#ffd27a;background:rgba(26,17,10,.8);border:1px solid #ffd27a;border-radius:999px;
-  padding:9px 15px;cursor:pointer;min-height:40px}
-.bott:hover{background:#ffd27a;color:#1b1508}
-#sale{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 12px 14px;
-  background:linear-gradient(transparent,rgba(18,12,7,.9));z-index:3}
-#sale button{font:400 13px Instrument,Arial,sans-serif;color:#e8dcc4;background:rgba(40,27,16,.85);border:1px solid rgba(255,210,122,.35);
-  border-radius:8px;padding:7px 10px;cursor:pointer}
-#sale button.qui{border-color:#ffd27a;color:#ffd27a}
-#aiuto{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,3,.72);z-index:5}
-#aiuto .box{max-width:30rem;margin:16px;padding:26px 28px;background:#1f150c;border:1px solid rgba(255,210,122,.4);border-radius:14px;
-  box-shadow:0 20px 60px rgba(0,0,0,.6)}
-#aiuto h1{font:400 30px/1.1 Fraunces,Georgia,serif;margin:0 0 6px;color:#f6efe2}
-#aiuto p{margin:.5em 0;color:#e2d6bf}
-#aiuto ul{margin:.6em 0 1em;padding-left:1.1em;color:#d6c8ad;font-size:16px}
-#aiuto .bott{font-size:16px;padding:11px 20px}
-#carica{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:400 14px Instrument,Arial,sans-serif;color:#c9b48c;z-index:4}
-#vr{position:static!important;width:auto!important;left:auto!important;bottom:auto!important;font:700 14px Instrument,Arial,sans-serif!important;
-  color:#1b1508!important;background:#ffd27a!important;border:0!important;border-radius:999px!important;padding:10px 16px!important;opacity:1!important}
-#mirino{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,230,180,.7);z-index:2;display:none}
-@media (max-width:640px){.barra a.casa{font-size:17px}#sale button{font-size:12px;padding:6px 8px}}
-</style>
-<script type="importmap">
-{ "imports": {
-  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
-} }
-</script>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.portalidiluce.it/mostra/viaggio/">
+<meta http-equiv="refresh" content="0; url=../viaggio/">
+<style>body{background:#0c0704;color:#f3ead8;font:18px Georgia,serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}a{color:#ffd27a}</style>
 </head>
-<body>
-<div id="scena"></div>
-<div class="barra">
-  <a class="casa" href="../">Portali di luce<small>La mostra virtuale</small></a>
-  <span id="comandi"><button class="bott" id="suono" type="button">Suono: sì</button></span>
-</div>
-<nav id="sale" aria-label="Le sale della mostra"></nav>
-<div id="mirino"></div>
-<div id="carica">Apro la biblioteca…</div>
-<div id="aiuto" role="dialog" aria-labelledby="titolo-aiuto">
-  <div class="box">
-    <h1 id="titolo-aiuto">La biblioteca dei portali</h1>
-    <p>Ottanta foto del cielo, divise nelle sei epoche del libro: ogni sala è un tratto di storia della Terra. Accanto a ogni foto c'è il suo cartellino.</p>
-    <ul>
-      <li><b>Computer:</b> trascina per guardarti intorno, frecce o W A S D per camminare, clic sul pavimento per andare lì, clic su una foto per avvicinarti.</li>
-      <li><b>Telefono:</b> trascina per guardare, tocca il pavimento o una foto.</li>
-      <li><b>Visore:</b> «Entra nel visore»; levetta sinistra per camminare, destra per girarti, grilletto sul pavimento per saltare lì, A o X per la sala dopo, B o Y per quella prima.</li>
-    </ul>
-    <p>Sul cartellino, «Guarda il video del portale» apre il video.</p>
-    <button class="bott" id="entra" type="button">Entra nella biblioteca</button>
-  </div>
-</div>
-<script type="module" src="mostra.js"></script>
-</body>
+<body><p>La mostra virtuale è diventata un viaggio: <a href="../viaggio/">entra qui</a>.</p></body>
 </html>
