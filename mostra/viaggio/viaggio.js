@@ -733,7 +733,7 @@ function preparaFoto() {
     const g = new THREE.Group();
     g.position.set(e.lato * 1.75, 1.72, e.zf); g.rotation.y = -e.lato * .42;
     const fr = cornice.clone(true);
-    fr.scale.set(W / .54, H / .40, 2.2);
+    const [tw, th] = cornice.userData.tela; fr.scale.set(W / tw, H / th, 2.2);
     e.mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.8, .8, .8) });
     fr.traverse(o => { if (o.isMesh && /canvas/i.test(o.name + o.material.name)) o.material = e.mat; });
     g.add(fr);
@@ -1233,6 +1233,13 @@ async function avvia() {
   archi(); preparaEre();
   const fr = await gl.loadAsync('asset/mod/fancy_picture_frame_01/fancy_picture_frame_01.gltf');
   cornice = fr.scene; cornice.traverse(o => { if (o.isMesh && !/canvas/i.test(o.name + o.material.name)) { o.material = o.material.clone(); o.material.metalness = .9; o.material.roughness = .38; o.material.color.multiplyScalar(1.15); } });
+  // il riquadro della cornice usava solo una parte dell'immagine, capovolta: lo rifaccio sulla foto intera, dritta
+  cornice.traverse(o => {
+    if (!o.isMesh || !/canvas/i.test(o.name + o.material.name)) return;
+    const g = o.geometry; g.computeBoundingBox(); const b = g.boundingBox, p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - b.min.x) / (b.max.x - b.min.x), (p.getY(i) - b.min.y) / (b.max.y - b.min.y));
+    uv.needsUpdate = true; cornice.userData.tela = [b.max.x - b.min.x, b.max.y - b.min.y];
+  });
   preparaFoto();
   await arreda();
   await new Promise(r => { if (caricati >= daCaricare) r(); else manager.onLoad = r; setTimeout(r, 20000); });
