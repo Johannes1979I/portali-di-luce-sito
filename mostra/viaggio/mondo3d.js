@@ -306,8 +306,9 @@ export class Era {
     }
     const MS = materiale({ ...P, MODULO: 1, STRATI: 1 }, { tD: { value: pi[0] }, tN: { value: pi[1] } });
     for (const k of ['pietre0', 'pietre1']) if (m.G[k]) { const g = m.G[k], ig = new THREE.InstancedBufferGeometry(); ig.index = g.index; for (const q in g.attributes) ig.setAttribute(q, g.attributes[q]); const z = new THREE.InstancedBufferAttribute(new Float32Array(9), 1); ig.setAttribute('aZ', z); ig.instanceCount = 0; this.moduli.push({ ig, z, me: agg(ig, MS[0], 0), liv: +k.slice(-1) }); }
-    this.fuochi = []; for (let z = Math.round((m.z0 - m.centro) / 18); m.centro + z * 18 > m.z1; z--) for (const f of m.fuochi) this.fuochi.push([f[0], f[1], f[2] + m.centro + z * 18, f[3]]);
+    this.fuochi = []; for (let z = Math.round((m.z0 - m.centro) / 18); m.centro + z * 18 > m.z1; z--) if (!m.limite || m.centro + z * 18 > m.limite) for (const f of m.fuochi) this.fuochi.push([f[0], f[1], f[2] + m.centro + z * 18, f[3]]);
     for (const l of m.lampioni) this.fuochi.push([l[0], l[1], l[2], -.5]); if (m.ist.lanterna) for (const l of m.ist.lanterna) this.fuochi.push([l[0], l[1] + .3, l[2], -.3]);
+    if (m.casa) { this.casa = new Casa(this, m, materiale({ ...P, STRATI: 1 }, { tD: { value: pi[0] }, tN: { value: pi[1] } })[0]); this.fuochi.push(...m.lucine); }
     this.trame = [ad, an_, ta, tan, tb, tbn, tl]; if (renderer) for (const t of this.trame) { renderer.initTexture(t); await new Promise(r => setTimeout(r, 30)); }
     this.ult = 1e9; this.pronta = true; return this;
   }
@@ -320,9 +321,40 @@ export class Era {
       for (let i = 0; i < r.c; i++) { const o = i * 8, x = T[o], y = T[o + 2] - z, d = Math.hypot(x, y); if (d > lon || (d > 7 && (x * dx + y * dz) / d < .22)) continue; const q = d < vic ? 0 : 1, W = q ? B : A; W.set(T.subarray(o, o + 8), n[q]++ * 8); }
       for (const q of [0, 1]) { const l = r.l[q]; l.ig.instanceCount = n[q]; l.me.visible = n[q] > 0; if (n[q]) { l.b.clearUpdateRanges(); l.b.addUpdateRange(0, n[q] * 8); l.b.needsUpdate = true; } }
     }
-    const k0 = Math.round((z - this.m.centro) / 18), mo = []; for (let k = k0 - 5; k <= k0 + 5; k++) { const c = this.m.centro + k * 18, d = c - z; if (Math.abs(d) < 9.6 || (Math.abs(d) < (this.leggero ? 55 : 92) && (d * dz > -4 || Math.abs(dz) < .55))) mo.push(c); } mo.sort((a, b) => Math.abs(a - z) - Math.abs(b - z));
+    const k0 = Math.round((z - this.m.centro) / 18), mo = []; for (let k = k0 - 5; k <= k0 + 5; k++) { const c = this.m.centro + k * 18, d = c - z; if (this.m.limite && c < this.m.limite) continue; if (Math.abs(d) < 9.6 || (Math.abs(d) < (this.leggero ? 55 : 92) && (d * dz > -4 || Math.abs(dz) < .55))) mo.push(c); } mo.sort((a, b) => Math.abs(a - z) - Math.abs(b - z));
     for (const p of this.moduli) { let n = 0; for (const c of mo) if (n < 9 && (!p.liv || Math.abs(c - z) < 20)) p.z.array[n++] = c; p.z.needsUpdate = true; p.ig.instanceCount = n; p.me.visible = n > 0; }
   }
+}
+
+// ---------- la casa in fondo al viale ----------
+// Muri e tetti con la luce già calcolata; si muovono solo il portone, la luce dei vetri e il fumo del comignolo.
+export class Casa {
+  constructor(era, m, mat) {
+    const [z, pw, ph] = m.casa, g = this.g = new THREE.Group(); era.g.add(g); this.z = z; this.ph = ph; this.lume = { value: 1 }; this.porta = { value: 0 };
+    const agg = (geo, mt, o = 0) => { const me = new THREE.Mesh(geo, mt); me.frustumCulled = false; me.renderOrder = o; g.add(me); return me; };
+    agg(m.G.casa0, mat); this.ante = [['antaS0', -pw], ['antaD0', pw]].map(([k, x]) => { const a = agg(m.G[k], mat); a.position.set(x, 0, z - .12); return a; });
+    agg(m.G.vetri0, new THREE.ShaderMaterial({ uniforms: { uT: TEMPO, uBuio: BUIO, uLume: this.lume, uPorta: this.porta }, fog: false,
+      vertexShader: 'attribute vec4 aA;varying vec2 vU;varying vec3 vP;varying float vT;void main(){vU=uv;vT=aA.x;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform float uT,uBuio,uLume,uPorta;varying vec2 vU;varying vec3 vP;varying float vT;
+        void main(){vec3 V=normalize(vP-cameraPosition);vec2 u=vU+V.xy/max(-V.z,.3)*.22;vec3 c;
+          float f=.86+.09*sin(uT*7.3+vP.x*3.)*sin(uT*3.1)+.05*sin(uT*17.);
+          if(vT>1.5){ c=mix(vec3(1.5,.62,.16),vec3(2.,1.10,.42),exp(-dot(vU-vec2(.5,.55),vU-vec2(.5,.55))*5.))*(.5+uPorta*.95); }
+          else { float t=step(.5,vT);vec3 a=mix(vec3(1.,.50,.15),vec3(.16,.42,1.),t),b=mix(vec3(1.35,.95,.52),vec3(.62,.95,1.5),t);
+            float l=exp(-dot((u-vec2(.5,.42))*vec2(1.,1.3),(u-vec2(.5,.42))*vec2(1.,1.3))*7.);c=mix(a*.55,b,l)*mix(f,.9+.1*sin(uT*.8),t);
+            c*=1.-.35*smoothstep(.22,.0,u.y);                                        // il davanzale in ombra
+            float x=abs(vU.x-.5),te=smoothstep(.27+.06*vU.y,.30+.06*vU.y,x);c=mix(c,a*(.42+.2*sin(x*105.))*(.6+.5*l),te*.85);c*=uLume; }
+          gl_FragColor=vec4(c*uBuio,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` }));
+    // il fumo: pochi sbuffi larghi che salgono e si sciolgono nel vento
+    const n = 22, p = new THREE.BufferGeometry(), r = new Float32Array(n); for (let k = 0; k < n; k++) r[k] = k / n; p.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); p.setAttribute('aR', new THREE.BufferAttribute(r, 1));
+    const fu = new THREE.Points(p, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { uT: TEMPO, uC: { value: new THREE.Vector3(2.3, 8.9, z - 2.6) }, uH: { value: 900 }, uBuio: BUIO },
+      vertexShader: 'attribute float aR;uniform float uT,uH;uniform vec3 uC;varying float vA;varying vec2 vR;void main(){float t=fract(aR+uT*.045);vec3 p=uC+vec3(t*t*3.2+sin(t*9.+aR*20.)*.25*t,t*6.5,sin(t*7.+aR*31.)*.4*t);vA=smoothstep(0.,.08,t)*(1.-t)*(1.-t);vR=vec2(cos(aR*40.+t*2.),sin(aR*40.+t*2.));vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(uH*(.35+t*1.9)/max(-m.z,1.)*projectionMatrix[1][1],420.);}',
+      fragmentShader: 'uniform float uBuio;varying float vA;varying vec2 vR;void main(){vec2 d=(gl_PointCoord-.5)*mat2(vR.x,-vR.y,vR.y,vR.x);float a=smoothstep(.5,.05,length(d*vec2(1.,1.25)));gl_FragColor=vec4(vec3(.42,.46,.56)*uBuio,a*vA*.34);}' })); fu.frustumCulled = false; fu.renderOrder = 2; g.add(fu); this.fumo = fu;
+  }
+  // k: quanto è aperto il portone, da 0 a 1; si apre verso l'interno
+  apri(k) { const e = k * k * (3 - 2 * k); this.ante[0].rotation.y = e * 1.75; this.ante[1].rotation.y = -e * 1.75; this.porta.value = k; this.lume.value = 1 + k * 1.4; }
 }
 
 // ---------- fiamme e aloni ----------
@@ -345,5 +377,5 @@ export class Fuochi {
     this.me = new THREE.Mesh(g, m); this.me.frustumCulled = false; this.me.renderOrder = 6; scena.add(this.me); this.g = g;
   }
   // elenco: [x,y,z,grandezza]; positiva = fiamma, negativa = alone
-  aggiorna(el, z) { let n = 0; const A = this.a.array; for (const f of el) { if (n >= this.max) break; if (Math.abs(f[2] - z) > 70) continue; A.set(f, n++ * 4); } this.a.needsUpdate = true; this.g.instanceCount = n; }
+  aggiorna(el, z) { let n = 0; if (el.length > this.max) el = el.filter(f => Math.abs(f[2] - z) <= 70).sort((a, b) => Math.abs(a[2] - z) - Math.abs(b[2] - z)); const A = this.a.array; for (const f of el) { if (n >= this.max) break; if (Math.abs(f[2] - z) > 70) continue; A.set(f, n++ * 4); } this.a.needsUpdate = true; this.g.instanceCount = n; }
 }
