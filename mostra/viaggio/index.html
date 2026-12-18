@@ -56,6 +56,7 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 #porta p{color:#e4d6ba;margin:.6em 0}
 #porta .piccolo{font:400 14px/1.5 Instrument,Arial,sans-serif;color:#bda77f}
 #porta .bott{font-size:17px;padding:13px 26px;margin-top:14px}
+#scheda.su~#joy{visibility:hidden}
 #porta .stato{font:400 13px Instrument,Arial,sans-serif;color:#bda77f;margin-top:12px;min-height:1.4em}
 #fine{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:4;background:rgba(6,4,2,.55)}
 #fine.su{display:flex}
@@ -115,19 +116,19 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
   <div class="schermo"><iframe title="Video del portale" allow="autoplay; fullscreen"></iframe><button class="bott" id="salta" type="button">Salta ▸</button></div></div>
 <div id="fine"><div class="box"><h2>Sei tornato a casa</h2>
   <p>Ottanta portali, dal Permiano a questa notte. La luce che hai visto è partita quando accadeva tutto questo.</p>
-  <p><button class="bott" id="ancora" type="button">Ricomincia il viaggio</button> <a class="bott" href="../" style="text-decoration:none;display:inline-block;line-height:20px">Torna alla mostra</a></p></div></div>
+  <p><button class="bott" id="ancora" type="button">Ricomincia il viaggio</button> <a class="bott" href="../" style="text-decoration:none;display:inline-block;line-height:normal">Torna alla mostra</a></p></div></div>
 <div id="porta" role="dialog" aria-labelledby="titolo-porta">
   <div class="box">
     <h1 id="titolo-porta">Il viaggio nella mostra</h1>
     <p>Lux ti guida attraverso le ottanta foto del cielo di «Portali di luce». La biblioteca, a ogni era, diventa il mondo di quel tempo.</p>
     <p class="piccolo">Circa quindici minuti, con la musica. Davanti a ogni foto il viaggio si ferma: leggi il cartellino, guarda il video del portale (con «Salta» si va avanti), poi si riparte da solo. Trascina per guardarti intorno, frecce ◂ ▸ per andare avanti o indietro. Puoi anche camminare da solo nella sala: W A S D o le frecce ↑ ↓, sul telefono il cerchio in basso; «Riprendi la visita guidata» ti riporta da Lux.</p>
-    <p class="piccolo">Con il visore: levetta sinistra per camminare, destra per girarti, grilletto verso il pavimento per saltare lì, verso una foto per il cartellino e, di nuovo, per la sua scena; A o X riprende la visita guidata.</p>
-    <p class="piccolo">Sopra la volta di vetro c'è il cielo vero di questo momento sopra l'Italia (stelle e costellazioni da d3-celestial di Olaf Frohn, Via Lattea da NASA/Goddard SVS).</p>
+    <p class="piccolo">Con il visore: levetta sinistra per camminare, destra per girarti; punta e premi il grilletto per scegliere una foto, un pulsante o il punto del pavimento dove andare. B o Y fa un passo indietro: esce dal video, chiude il cartellino, apre il menù. Nel menù, in basso davanti a te, c'è «Esci dal VR».</p>
+    <p class="piccolo">Sopra la volta di vetro c'è il cielo vero di questo momento sopra l'Italia (stelle e costellazioni da d3-celestial di Olaf Frohn, Via Lattea da NASA/Goddard SVS). Pietre, piante e arredi nascono anche da modelli di Poly Haven (CC0).</p>
     <button class="bott" id="parti" type="button" disabled>Preparo la biblioteca…</button>
     <div class="stato" id="stato"></div>
   </div>
 </div>
-<script type="module" src="viaggio.js?v=9"></script>
+<script type="module" src="viaggio.js?v=10"></script>
 <script src="../../stile/menu.js" defer></script>
 </body>
 </html>
