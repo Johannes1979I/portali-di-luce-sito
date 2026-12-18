@@ -9,7 +9,6 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { VRButton } from 'three/addons/webxr/VRButton.js';
 import * as M3 from './mondo3d.js?v=10';
 
 const $ = s => document.querySelector(s);
@@ -197,6 +196,18 @@ const mondo = new THREE.Group(); scene.add(mondo);
 const panoMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, transparent: true, depthWrite: false });
 const pano = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2 * Math.PI * R / 4, 160, 1, true), panoMat);
 pano.renderOrder = -2; mondo.add(pano);
+// la volta: da 22 gradi allo zenit il cielo dello stesso panorama (strumenti/viaggio3d/zenit.py), che in basso è identico al cilindro
+const ZB = 20, ZG = 22, voltaMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false, transparent: true, depthWrite: false });
+const voltaGeo = (() => {
+  const A = 28, G = 96, p = [], uv = [], ix = [];
+  for (let i = 0; i <= A; i++) for (let j = 0; j <= G; j++) {
+    const z = i / A * (90 - ZG), el = (90 - z) * Math.PI / 180, a = j / G * 2 * Math.PI, r = z / (90 - ZB), q = R * .985 / Math.max(Math.cos(el), Math.cos(ZG * Math.PI / 180) * .75);
+    p.push(Math.cos(el) * Math.sin(a) * q, Math.sin(el) * q, Math.cos(el) * Math.cos(a) * q); uv.push(.5 + r * Math.sin(a) / 2, .5 - r * Math.cos(a) / 2);
+    if (i < A && j < G) { const k = i * (G + 1) + j; ix.push(k, k + G + 1, k + 1, k + 1, k + G + 1, k + G + 2); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g;
+})();
+const volta = new THREE.Mesh(voltaGeo, voltaMat); volta.renderOrder = -1.5; volta.frustumCulled = false; mondo.add(volta);
 const cieloMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, transparent: true,
   uniforms: { uAlto: { value: new THREE.Color() }, uBasso: { value: new THREE.Color() }, uA: { value: 1 }, uT: TEMPO },
@@ -214,8 +225,9 @@ function coloreBordo(img, alto) {
   const d = g.getImageData(0, 0, 64, 16).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
   const n = d.length / 4; return new THREE.Color(r / n / 255, gg / n / 255, b / n / 255).convertSRGBToLinear();
 }
-const panoTex = [];
+const panoTex = [], voltaTex = [];
 async function caricaPano(i) {
+  const v = new THREE.Texture(await immagine(`asset/pano/zenit${ERE[i].pano}.jpg`, true)); v.flipY = false; v.colorSpace = THREE.SRGBColorSpace; v.anisotropy = ANISO; v.needsUpdate = true; voltaTex[i] = v;
   const b = await immagine(`asset/pano/era${ERE[i].pano}.jpg`, true); ERE[i].alto = coloreBordo2(b, true);
   const t = new THREE.Texture(b); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.anisotropy = ANISO; t.needsUpdate = true; panoTex[i] = t; return t;
 }
@@ -223,7 +235,7 @@ async function caricaPano(i) {
 const coloreBordo2 = (b, alto) => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.translate(0, 64); g.scale(1, -1); g.drawImage(b, 0, 0, 64, 64); return coloreBordo(c, alto); };
 async function caricaEra(i, subito) {
   const t = await caricaPano(i), e = new M3.Era(scene, i, LEGGERO); await e.carica(t, null);
-  const su = [t, ...e.trame].map(x => () => renderer.initTexture(x));
+  const su = [t, voltaTex[i], ...e.trame].map(x => () => renderer.initTexture(x));
   if (subito) su.forEach(f => f()); else await new Promise(r => { su.forEach(f => inCoda(f)); inCoda(r); });
   e.U.uNebS.value.copy(e.U.uSolC.value).multiplyScalar(.22);
   if (!subito) await scalda(e, i); mondi[i] = e;
@@ -242,7 +254,7 @@ async function caricaTutte() { for (let i = 0; i < ERE.length; i++) { const k = 
 let eraMostrata = -1;
 function mostraEra(i) {
   if (i === eraMostrata || !panoTex[i]) return; eraMostrata = i;
-  const prima = !!panoMat.map; panoMat.map = panoTex[i]; if (!prima) panoMat.needsUpdate = true;
+  const prima = !!panoMat.map; panoMat.map = panoTex[i]; voltaMat.map = voltaTex[i]; if (!prima) panoMat.needsUpdate = voltaMat.needsUpdate = true;
   const e = ERE[i]; if (e.alto) { cieloMat.uniforms.uAlto.value.copy(e.alto).multiplyScalar(.8); cieloMat.uniforms.uBasso.value.copy(e.alto); }
 }
 
@@ -454,7 +466,10 @@ const luxVel = new THREE.Vector3();
 const BASE_MUSICA = 'https://johannes1979i.github.io/portali-di-luce-video/musiche/';
 let musicaSi = true, branoOra = -1, actx = null, master = null;
 const piatti = [];
+const punto = {};                  // dove si era arrivati nella lettura del prologo
+let zitta = false;                 // durante un video la musica si ferma davvero: della lettura non si perde una parola
 function sbloccaMusica() {
+  if (actx) return svegliaMusica();
   try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     master = actx.createGain(); master.gain.value = musicaSi ? 1 : 0; master.connect(actx.destination);
@@ -462,23 +477,32 @@ function sbloccaMusica() {
       const a = new Audio(); a.crossOrigin = 'anonymous'; a.loop = true; a.preload = 'auto';
       const g = actx.createGain(); g.gain.value = 0;
       actx.createMediaElementSource(a).connect(g); g.connect(master);
-      piatti.push({ a, g, brano: -1 });
+      a.src = BASE_MUSICA + ERE[k].musica; piatti.push({ a, g, brano: k, libero: false });
     }
-    actx.resume();
-    piatti.forEach((p, k) => { p.a.src = BASE_MUSICA + ERE[k].musica; p.brano = k; p.a.play().then(() => { if (k) p.a.pause(); }).catch(() => { }); });
+    svegliaMusica();
   } catch (e) { actx = null; }
 }
+// Il browser del visore fa partire l'audio solo dentro un gesto che riconosce: a ogni gesto si riprova, finché suona.
+function svegliaMusica() {
+  if (!actx) return; if (actx.state !== 'running') actx.resume();
+  for (const p of piatti) {
+    const suona = () => p.brano === branoOra && musicaSi && !zitta;
+    if (!p.libero || (suona() && p.a.paused)) p.a.play().then(() => { p.libero = true; if (!suona()) p.a.pause(); }).catch(() => { });
+  }
+}
+// vero se il browser tiene ferma la musica che dovrebbe suonare: basta un grilletto qualsiasi per sbloccarla
+function bloccata() { if (!musicaSi || zitta || !stato.partito) return false; const p = piatti.find(p => p.brano === branoOra); return !actx || actx.state !== 'running' || !p || p.a.paused; }
 function suonaBrano(i) {
   if (!actx || i === branoOra) return;
   branoOra = i;
   const t = actx.currentTime, vol = i === 5 ? .9 : .6;
   let p = piatti.find(p => p.brano === i);
-  if (!p) { p = piatti.find(q => q.g.gain.value < .01) || piatti[0]; p.a.src = BASE_MUSICA + ERE[i].musica; p.brano = i; }
-  p.a.currentTime = 0; p.a.play().catch(() => { });
+  if (!p) { p = piatti.find(q => q.g.gain.value < .01) || piatti[0]; if (p.brano === 0) punto[0] = p.a.currentTime; p.a.src = BASE_MUSICA + ERE[i].musica; p.brano = i; }
+  p.a.currentTime = i ? 0 : punto[0] || p.a.currentTime || 0; if (musicaSi && !zitta) p.a.play().catch(() => { });
   p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(vol, t + 4);
   piatti.filter(q => q !== p).forEach(q => {
     q.g.gain.cancelScheduledValues(t); q.g.gain.setValueAtTime(q.g.gain.value, t); q.g.gain.linearRampToValueAtTime(0, t + 4);
-    setTimeout(() => { if (q.brano !== branoOra) q.a.pause(); }, 4300);
+    setTimeout(() => { if (q.brano !== branoOra) { if (q.brano === 0) punto[0] = q.a.currentTime; q.a.pause(); } }, 4300);
   });
 }
 $('#suono').onclick = () => { musicaSi = !musicaSi; $('#suono').textContent = musicaSi ? 'Musica: sì' : 'Musica: no';
@@ -510,6 +534,7 @@ $('#guida').onclick = () => riprendiGuida(0);
 const tasti = new Set();
 addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && videoAperto) { chiudiVideo(); return; }
+  if (fotoAperta) { if (ev.key === 'Escape') chiudiFoto(); if (ev.key === '+') zoomFoto(1.5); if (ev.key === '-') zoomFoto(1 / 1.5); return; }
   if (!stato.partito || videoAperto || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   tasti.add(ev.code);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(ev.key) && ev.target === document.body) ev.preventDefault();
@@ -520,6 +545,7 @@ addEventListener('keydown', ev => {
 });
 addEventListener('keyup', ev => tasti.delete(ev.code));
 addEventListener('blur', () => tasti.clear());
+for (const t of ['pointerup', 'keydown']) addEventListener(t, () => { if (stato.partito) svegliaMusica(); }, true);
 
 // ---------- camminare da soli ----------
 // Appena ci si muove la guida si ferma; «Riprendi la visita guidata» riporta Lux alla prossima foto davanti.
@@ -586,7 +612,11 @@ const BASE_VIDEO = 'https://johannes1979i.github.io/portali-di-luce-video/';
 const SV = $('#sala-video'), SVF = SV.querySelector('iframe'), SVS = SV.querySelector('.schermo');
 let videoAperto = null;
 const vP = new THREE.Vector3();
-function abbassaMusica(giu) { if (master) master.gain.setTargetAtTime(giu || !musicaSi ? 0 : 1, actx.currentTime, .4); }
+let tZitta = 0;
+function abbassaMusica(giu) {
+  if (!master) return; zitta = !!giu; clearTimeout(tZitta); const muta = giu || !musicaSi; master.gain.setTargetAtTime(muta ? 0 : 1, actx.currentTime, .35);
+  if (muta) tZitta = setTimeout(() => piatti.forEach(p => p.a.pause()), 1200); else svegliaMusica();
+}
 function apriVideo(e) {
   videoAperto = e; stato.pausa = true; $('#pausa').textContent = '▶ Riprendi'; nascondiScheda(); abbassaMusica(true);
   SV.style.setProperty('--ar', e.f.ar || 1.5);
@@ -605,6 +635,32 @@ function chiudiVideo() {
 }
 $('#salta').onclick = chiudiVideo;
 addEventListener('message', ev => { if (ev.origin === 'https://johannes1979i.github.io' && ev.data && ev.data.portale === 'fine') chiudiVideo(); });
+// ---------- la foto ingrandita ----------
+// Al computer e sul telefono: rotella, due dita o doppio clic per avvicinarsi, si trascina per spostarsi. Nel visore vedi sotto, «fotoGrandeVR».
+const FG = $('#foto-grande'), FGI = FG.querySelector('img'); let fotoAperta = null; const zf = { z: 1, x: 0, y: 0, dita: new Map(), lon: 0 };
+function postoFoto() {
+  const W = FGI.clientWidth, H = FGI.clientHeight, mx = Math.max(0, (W * zf.z - innerWidth) / 2), my = Math.max(0, (H * zf.z - innerHeight) / 2);
+  zf.x = cl(zf.x, -mx, mx); zf.y = cl(zf.y, -my, my); FGI.style.transform = `translate(calc(-50% + ${zf.x}px),calc(-50% + ${zf.y}px)) scale(${zf.z})`;
+}
+function zoomFoto(k, px = innerWidth / 2, py = innerHeight / 2) { const z = cl(zf.z * k, 1, 6), r = z / zf.z, dx = px - innerWidth / 2, dy = py - innerHeight / 2; zf.x = dx - (dx - zf.x) * r; zf.y = dy - (dy - zf.y) * r; zf.z = z; postoFoto(); }
+function apriFoto(e) {
+  if (renderer.xr.isPresenting || window.__fintoVR) return fotoGrandeVR(e);
+  fotoAperta = { e, pausa: stato.pausa, scheda: $('#scheda').classList.contains('su') }; stato.pausa = true; nascondiScheda(); Object.assign(zf, { z: 1, x: 0, y: 0 }); zf.dita.clear();
+  FGI.alt = e.f.nome; FG.style.setProperty('--ar', e.f.ar || 1.5); FGI.src = `../../foto/${e.n}-1000.webp`; const g = new Image(); g.src = `../../foto/${e.n}-2000.webp`; g.decode().then(() => { if (fotoAperta && fotoAperta.e === e) FGI.src = g.src; }).catch(() => { });
+  FG.classList.add('su'); postoFoto(); $('#fg-chiudi').focus({ preventScroll: true });
+}
+function chiudiFoto() { if (!fotoAperta) return; const { e, pausa, scheda } = fotoAperta; fotoAperta = null; FG.classList.remove('su'); stato.pausa = pausa; stato.sosta = 0; if (scheda) mostraScheda(e); }
+$('#fg-piu').onclick = () => zoomFoto(1.5); $('#fg-meno').onclick = () => zoomFoto(1 / 1.5); $('#fg-chiudi').onclick = chiudiFoto;
+FG.addEventListener('wheel', ev => { ev.preventDefault(); zoomFoto(Math.exp(-ev.deltaY * (ev.ctrlKey ? .012 : .0022)), ev.clientX, ev.clientY); }, { passive: false });
+FG.addEventListener('dblclick', ev => { if (ev.target.closest('button')) return; if (zf.z > 1.05) zoomFoto(.01); else zoomFoto(2.6, ev.clientX, ev.clientY); });
+FG.addEventListener('pointerdown', ev => { if (ev.target.closest('button')) return; FG.setPointerCapture(ev.pointerId); zf.dita.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); zf.lon = 0; });
+FG.addEventListener('pointermove', ev => {
+  const d = zf.dita.get(ev.pointerId); if (!d) return; const n = zf.dita.size; zf.x += (ev.clientX - d.x) / n; zf.y += (ev.clientY - d.y) / n; d.x = ev.clientX; d.y = ev.clientY;
+  if (n === 2) { const [a, b] = [...zf.dita.values()], l = Math.hypot(a.x - b.x, a.y - b.y); if (zf.lon) zoomFoto(l / zf.lon, (a.x + b.x) / 2, (a.y + b.y) / 2); zf.lon = l; }
+  postoFoto();
+});
+for (const t of ['pointerup', 'pointercancel']) FG.addEventListener(t, ev => { zf.dita.delete(ev.pointerId); zf.lon = 0; });
+addEventListener('resize', () => { if (fotoAperta) postoFoto(); });
 // nel visore la scena del portale scorre dentro la cornice
 let vVR = null;
 function videoVR(e) {
@@ -617,7 +673,7 @@ function videoVR(e) {
   e.mat.map = t; vVR = { e, v, t }; nascondiScheda(); barraVideo.mostra(e);
   stato.pausa = true; abbassaMusica(true);
   v.onended = () => fermaVideoVR(true);
-  v.play().catch(() => fermaVideoVR());
+  v.play().catch(() => { v.muted = true; return v.play(); }).catch(() => { if (vVR && vVR.v === v) fermaVideoVR('resta'); });
 }
 function fermaVideoVR(riparti) {
   if (!vVR) return;
@@ -641,6 +697,7 @@ function mostraTitolo(p) {
   t.classList.add('su'); clearTimeout(titoloTimer); titoloTimer = setTimeout(() => t.classList.remove('su'), 3800);
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let schedaDi = null;
 function mostraScheda(e) {
   const f = e.f, s = f.scatto || {};
   const sc = [s.data, s.telescopio, s.camera, s.filtri, s.integrazione && 'integrazione ' + s.integrazione].filter(Boolean).join(' · ');
@@ -648,10 +705,11 @@ function mostraScheda(e) {
     <p class="meta">${esc(f.costellazione)} · ${esc(f.distanza)}</p><p class="part">La luce è partita ${esc(f.partenza)}</p>
     <h3>NEL CIELO</h3><p>${esc(f.scienza)}</p><h3>SULLA TERRA</h3><p>${f.sigillo ? 'Questo portale si apre leggendo il libro.' : esc(f.storia)}</p>
     ${sc ? `<div class="scatto">${esc(sc)}</div>` : ''}
-    <div class="azioni">${f.sigillo ? '' : '<button class="bott" id="video" type="button">Guarda il video del portale ▸</button>'}<button class="bott" id="resta" type="button">Resta qui</button><button class="bott" id="chiudi" type="button">Chiudi ✕</button></div>`;
-  $('#scheda').classList.add('su');
+    <div class="azioni">${f.sigillo ? '' : '<button class="bott" id="video" type="button">Guarda il video ▸</button>'}<button class="bott" id="ingrandisci" type="button">Ingrandisci</button><button class="bott" id="resta" type="button">Resta qui</button><button class="bott" id="chiudi" type="button">Chiudi ✕</button></div>`;
+  $('#scheda').classList.add('su'); $('#aiuto').classList.remove('su');
   const v = $('#video'); if (v) v.onclick = () => apriVideo(e);
-  $('#chiudi').onclick = nascondiScheda;
+  $('#chiudi').onclick = nascondiScheda; $('#ingrandisci').onclick = () => apriFoto(e);
+  schedaDi = e;
   $('#resta').onclick = () => { stato.pausa = true; $('#pausa').textContent = '▶ Riprendi'; };
   if (renderer.xr.isPresenting || window.__fintoVR) schedaVR(e);
 }
@@ -691,6 +749,7 @@ addEventListener('pointerup', ev => {
   if (!g || g.mosso || performance.now() - g.t > 450 || !stato.partito || ev.target !== renderer.domElement) return;
   const e = fotoSotto(ev.clientX, ev.clientY);
   if (!e) return;
+  if (schedaDi === e && $('#scheda').classList.contains('su')) { if (e.f.sigillo) apriFoto(e); else apriVideo(e); return; }
   if (e.tappa !== undefined && stato.libero) mostraScheda(e);
   else if (stato.tappa === e.tappa && stato.modo === 'sosta') mostraScheda(e);
   else vaiTappa(e.tappa);
@@ -736,12 +795,33 @@ function schedaVR(e) {
   };
   C.fondo = (g, cv) => { foglio(g, cv); let k = 1.5; while (k > .6 && scrivi(g, k, false) > cv.height - 120) k -= .04; scrivi(g, k, true); };
   const y = C.cv.height - 118;
-  C.bott = f.sigillo ? [{ x: 50, y, w: 800, h: 84, testo: 'Esci dal cartellino ✕', azione: nascondiScheda }] : [{ x: 50, y, w: 470, h: 84, testo: 'Guarda il video ▸', azione: () => videoVR(e) }, { x: 545, y, w: 305, h: 84, testo: 'Esci ✕', azione: nascondiScheda }];
+C.bott = f.sigillo ? [{ x: 50, y, w: 500, h: 84, testo: 'Ingrandisci la foto', azione: () => fotoGrandeVR(e) }, { x: 575, y, w: 275, h: 84, testo: 'Esci ✕', azione: nascondiScheda }]
+    : [{ x: 50, y, w: 335, h: 84, testo: 'Guarda il video ▸', azione: () => videoVR(e) }, { x: 400, y, w: 265, h: 84, testo: 'Ingrandisci', azione: () => fotoGrandeVR(e) }, { x: 680, y, w: 170, h: 84, testo: 'Esci ✕', azione: nascondiScheda }];
   C.disegna(); C.mesh.position.set(-e.lato * .14, 1.46, e.zf + 1.75); C.mesh.rotation.y = e.lato * .08; C.mesh.visible = true;
 }
 // sotto la cornice, mentre scorre il video: l'unica cosa accesa è il pulsante per uscire
 const barraVideo = new Pannello(.84, .176, 620); barraVideo.bott = [{ x: 10, y: 10, w: 600, h: 110, testo: '✕  Esci dal video', forte: 1, azione: () => fermaVideoVR('resta') }];
 barraVideo.mostra = e => { barraVideo.sopra = null; barraVideo.disegna(); const m = barraVideo.mesh; m.position.set(0, -e.H / 2 - .27, .16).applyMatrix4(e.g.matrix); m.rotation.set(-.25, -e.lato * .42, 0, 'YXZ'); m.visible = true; };
+// la foto ingrandita: la sala si spegne e la foto si apre davanti agli occhi, larga quasi tre metri
+let gVR = null;
+const buioG = new THREE.Mesh(new THREE.SphereGeometry(8, 16, 12), new THREE.MeshBasicMaterial({ color: 0x020203, side: THREE.BackSide, transparent: true, opacity: .93, depthTest: false, depthWrite: false, fog: false })); buioG.renderOrder = 17; buioG.frustumCulled = false; buioG.visible = false; scene.add(buioG);
+const fotoG = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: NERA, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); fotoG.renderOrder = 18; fotoG.frustumCulled = false; fotoG.visible = false; scene.add(fotoG);
+const barraFoto = new Pannello(1.15, .15, 1150); barraFoto.bott = [{ x: 10, y: 12, w: 250, h: 126, testo: '−  Lontano', azione: () => zoomVR(1 / 1.6) }, { x: 280, y: 12, w: 250, h: 126, testo: '+  Vicino', azione: () => zoomVR(1.6) }, { x: 550, y: 12, w: 590, h: 126, testo: '✕  Esci dalla foto', forte: 1, azione: () => chiudiFotoVR() }];
+function ritaglio() { const G = gVR, w = .5 / G.z; G.x = cl(G.x, w, 1 - w); G.y = cl(G.y, w, 1 - w); fotoG.geometry.attributes.uv.copyArray([G.x - w, G.y + w, G.x + w, G.y + w, G.x - w, G.y - w, G.x + w, G.y - w]).needsUpdate = true; }
+function zoomVR(k, x, y) { if (!gVR) return; if (x !== undefined) { gVR.x = x; gVR.y = y; } gVR.z = cl(gVR.z * k, 1, 6); ritaglio(); }
+function fotoGrandeVR(e) {
+  if (gVR) chiudiFotoVR(); if (vVR) fermaVideoVR('resta');
+  gVR = { e, z: 1, x: .5, y: .5, pausa: stato.pausa, scheda: !!(cartaVR && cartaVR.mesh.visible && cartaVR.e === e), t: null }; stato.pausa = true; nascondiScheda();
+  const ar = e.f.ar || 1.5, W = Math.min(2.8, 1.95 * ar), H = W / ar; camera.getWorldPosition(vCam); camera.getWorldDirection(vD); const g = Math.atan2(-vD.x, -vD.z), y = Math.max(vCam.y, 1.2);
+  fotoG.scale.set(W, H, 1); fotoG.position.set(vCam.x - Math.sin(g) * 2.4, y, vCam.z - Math.cos(g) * 2.4); fotoG.rotation.y = g; buioG.position.copy(vCam);
+  fotoG.material.map = e.tex || NERA; ritaglio(); fotoG.visible = buioG.visible = true;
+  const d = 1.9; barraFoto.sopra = null; barraFoto.disegna(); barraFoto.mesh.position.set(vCam.x - Math.sin(g) * d, y - (H / 2 + .2) * d / 2.4, vCam.z - Math.cos(g) * d); barraFoto.mesh.rotation.set(-.35, g, 0, 'YXZ'); barraFoto.mesh.visible = true;
+  const G = gVR; immagine(`../../foto/${e.n}-2000.webp`, true).then(b => { if (gVR !== G) return b.close(); const t = new THREE.Texture(b); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; t.needsUpdate = true; renderer.initTexture(t); G.t = t; fotoG.material.map = t; }).catch(() => { });
+}
+function chiudiFotoVR() {
+  if (!gVR) return; const { e, pausa, scheda, t } = gVR; gVR = null; fotoG.visible = buioG.visible = barraFoto.mesh.visible = false; fotoG.material.map = NERA; t?.dispose();
+  stato.pausa = pausa; stato.sosta = 0; if (scheda) schedaVR(e);
+}
 // il menù: basso, davanti a chi guarda; con B o Y sale davanti agli occhi
 const menuVR = new Pannello(.74, .29, 1000, rig); let menuSu = false, menuGiro = 0;
 menuVR.fondo = (g, cv) => foglio(g, cv, 60);
@@ -749,13 +829,13 @@ menuVR.bott = [
   { x: 36, y: 40, w: 290, h: 140, testo: '◂ Indietro', azione: () => indietro() },
   { x: 355, y: 40, w: 290, h: 140, testo: () => stato.libero ? '↺ Visita guidata' : stato.pausa ? '▶ Riprendi' : '❚❚ Pausa', azione: () => { if (stato.libero) riprendiGuida(0); else $('#pausa').click(); } },
   { x: 674, y: 40, w: 290, h: 140, testo: 'Avanti ▸', azione: () => avanti() },
-  { x: 36, y: 212, w: 290, h: 140, testo: () => musicaSi ? 'Musica: sì' : 'Musica: no', azione: () => $('#suono').click() },
+  { x: 36, y: 212, w: 290, h: 140, testo: () => bloccata() ? 'Attiva la musica' : musicaSi ? 'Musica: sì' : 'Musica: no', azione: () => { if (!bloccata()) $('#suono').click(); } },
   { x: 355, y: 212, w: 290, h: 140, testo: () => giroFluido ? 'Giro: fluido' : 'Giro: a scatti', azione: () => { giroFluido = !giroFluido; } },
   { x: 674, y: 212, w: 290, h: 140, testo: '✕ Esci dal VR', forte: 1, azione: esciDalVisore }];
 menuVR.bott.forEach(b => { b.h = 136; });
 const eMenu = new THREE.Euler();
 function aggiornaMenu(dt) {
-  const v = !vVR && stato.partito; if (menuVR.mesh.visible !== v) { menuVR.mesh.visible = v; if (v) menuVR.disegna(); } if (!v) return;
+  const v = !vVR && !gVR && stato.partito; if (menuVR.mesh.visible !== v) { menuVR.mesh.visible = v; if (v) menuVR.disegna(); } if (!v) return;
   const st = (stato.libero ? 2 : 0) + (stato.pausa ? 1 : 0); if (menuVR.st !== st) { menuVR.st = st; menuVR.disegna(); }
   eMenu.setFromQuaternion(camera.quaternion, 'YXZ'); let d = Math.atan2(Math.sin(eMenu.y - menuGiro), Math.cos(eMenu.y - menuGiro)); if (Math.abs(d) > .6 || aggiornaMenu.segue) { aggiornaMenu.segue = Math.abs(d) > .05; menuGiro += d * (1 - Math.exp(-dt * 5)); }
   const r = menuSu ? .95 : .66, alto = camera.position.y + (menuSu ? -.12 : -.66), k = 1 - Math.exp(-dt * 8), m = menuVR.mesh;
@@ -763,15 +843,28 @@ function aggiornaMenu(dt) {
 }
 
 // ---------- il visore: levetta sinistra per camminare, destra per girarsi, grilletto per scegliere ----------
-const VRB = VRButton.createButton(renderer, { optionalFeatures: ['local-floor', 'hand-tracking'] }); VRB.id = 'vr';
-$('#vrqui').appendChild(VRB);
-new MutationObserver(() => { const t = VRB.textContent; if (/ENTER VR/i.test(t)) VRB.textContent = 'Entra nel visore'; else if (/EXIT VR/i.test(t)) VRB.textContent = 'Esci dal visore'; else if (/NOT/i.test(t)) VRB.style.display = 'none'; }).observe(VRB, { childList: true, characterData: true, subtree: true });
+// Nel visore si entra solo da questi due pulsanti (schermata iniziale e barra in alto), mai dal pulsante VR del browser (offerSession):
+// quello fa entrare senza un tocco sulla pagina, ed allora il browser tiene mute le musiche e la lettura del prologo.
+let sessione = null;
+async function entraVR() {
+  if (sessione) { sessione.end(); return; }
+  sbloccaMusica();                                        // dentro il tocco, prima di tutto il resto
+  try {
+    const x = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'layers', 'hand-tracking'] });
+    sessione = x; x.addEventListener('end', () => { sessione = null; scriviVR(); }); await renderer.xr.setSession(x); scriviVR();
+  } catch (e) { console.warn('visore', e); $('#stato').textContent = 'Il visore non ha aperto la sala: riprovi fra un momento.'; }
+}
+function scriviVR() { $('#vr').textContent = sessione ? 'Esci dal visore' : 'Entra nel visore'; }
+$('#vr').onclick = $('#vr-porta').onclick = entraVR;
+navigator.xr?.isSessionSupported('immersive-vr').then(si => { if (si) { $('#vr').hidden = $('#vr-porta').hidden = false; $('#parti').classList.add('secondo'); } }).catch(() => { });
 const controllori = [], vO = new THREE.Vector3(), vD = new THREE.Vector3(), qW = new THREE.Quaternion(), vCam = new THREE.Vector3();
 const anelloTP = new THREE.Mesh(new THREE.RingGeometry(.2, .25, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .6, depthWrite: false, fog: false }));
 anelloTP.visible = false; scene.add(anelloTP);
 // Mentre scorre un video si può puntare solo il pulsante «Esci dal video»: niente raggi né cerchi davanti alla scena.
+const mG = new THREE.Matrix4();
 function mira(c) {
   c.getWorldPosition(vO); vD.set(0, 0, -1).applyQuaternion(c.getWorldQuaternion(qW));
+  if (gVR) { const b = barraFoto.colpo(vO, vD); if (b) return b; fotoG.updateMatrixWorld(); mG.copy(fotoG.matrixWorld).invert(); const r = colpoPiano(vO, vD, mG, 1, 1); return r ? { tipo: 'grande', d: r.d, u: r.u, v: r.v } : null; }
   let m = null; for (const p of PANNELLI) { const r = p.colpo(vO, vD); if (r && (!m || r.d < m.d)) m = r; }
   if (m || vVR) return m;
   const f = fotoDaRaggio(vO, vD, 14); if (f) return { tipo: 'foto', e: f.e, d: f.d };
@@ -782,11 +875,12 @@ function grilletto(c) {
   if (!stato.partito) return parti();
   const m = mira(c); if (!m) return;
   if (m.tipo === 'pannello') { if (m.b) { m.b.azione(); if (m.p.mesh.visible) m.p.disegna(); } return; }
-  if (m.tipo === 'foto') { if (cartaVR && cartaVR.mesh.visible && cartaVR.e === m.e) videoVR(m.e); else schedaVR(m.e); return; }
+  if (m.tipo === 'grande') { if (gVR.z > 5.5) zoomVR(.01); else { const w = 1 / gVR.z; zoomVR(1.8, gVR.x + (m.u - .5) * w, gVR.y + (.5 - m.v) * w); } return; }
+  if (m.tipo === 'foto') { if (cartaVR && cartaVR.mesh.visible && cartaVR.e === m.e) { if (m.e.f.sigillo) fotoGrandeVR(m.e); else videoVR(m.e); } else schedaVR(m.e); return; }
   if (!stato.libero) entraLibero(); camera.getWorldPosition(vCam); posiziona(stato.x + m.p.x - vCam.x, stato.s + m.p.z - vCam.z);
 }
 // un passo indietro: prima il video, poi il cartellino, poi il menù
-function tornaIndietro() { if (vVR) fermaVideoVR('resta'); else if (cartaVR && cartaVR.mesh.visible) nascondiScheda(); else { menuSu = !menuSu; aggiornaMenu.segue = true; } }
+function tornaIndietro() { if (gVR) chiudiFotoVR(); else if (vVR) fermaVideoVR('resta'); else if (cartaVR && cartaVR.mesh.visible) nascondiScheda(); else { menuSu = !menuSu; aggiornaMenu.segue = true; } }
 const puntoGeo = new THREE.CircleGeometry(.011, 20), lineaGeo = new THREE.BufferGeometry(); lineaGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.04, 0, 0, -.34], 3)); lineaGeo.setAttribute('color', new THREE.Float32BufferAttribute([1, .82, .48, 0, 0, 0], 3));
 for (let k = 0; k < 2; k++) {
   const c = renderer.xr.getController(k); rig.add(c);
@@ -794,27 +888,28 @@ for (let k = 0; k < 2; k++) {
   const punto = new THREE.Mesh(puntoGeo, new THREE.MeshBasicMaterial({ color: 0xfff0c8, depthTest: false, transparent: true, fog: false })); punto.renderOrder = 21; punto.visible = false; scene.add(punto); c.userData.punto = punto;
   c.addEventListener('connected', ev => { c.userData.src = ev.data; });
   c.addEventListener('disconnected', () => { c.userData.src = null; });
-  c.addEventListener('selectstart', () => grilletto(c));
-  c.addEventListener('squeezestart', () => { if (vVR) fermaVideoVR('resta'); else if (!stato.libero) $('#pausa').click(); });
+  c.addEventListener('selectstart', () => grilletto(c)); c.addEventListener('select', () => svegliaMusica());
+  c.addEventListener('squeezestart', () => { if (gVR) chiudiFotoVR(); else if (vVR) fermaVideoVR('resta'); else if (!stato.libero) $('#pausa').click(); });
   controllori.push(c);
 }
 const premuti = {}, giroPronto = { v: true }; let giroFluido = true, giroVel = 0;
 // si gira intorno alla testa, non intorno al centro della stanza
 function gira(a) { camera.getWorldPosition(vCam); const x = vCam.x, z = vCam.z; rig.rotation.y += a; rig.updateMatrixWorld(true); camera.getWorldPosition(vCam); if (stato.libero) posiziona(stato.x + x - vCam.x, stato.s + z - vCam.z); }
 function levette(dt) {
-  const out = { f: 0, l: 0 }, ses = renderer.xr.getSession(); if (!ses) return out; let g = 0;
+  const out = { f: 0, l: 0 }, ses = renderer.xr.getSession(); if (!ses || !stato.partito) return out; let g = 0, zm = 0;
   for (const src of ses.inputSources) {
     const gp = src.gamepad; if (!gp) continue;
     const n = gp.axes.length >= 4 ? 2 : 0, ax = gp.axes[n] || 0, ay = gp.axes[n + 1] || 0, id = src.handedness;
     if (id === 'left') { if (Math.abs(ax) > .15) out.l += ax; if (Math.abs(ay) > .15) out.f -= ay; }
-    if (id === 'right') { g = Math.abs(ax) > .18 ? ax : 0; if (!giroFluido) { if (giroPronto.v && Math.abs(ax) > .65) { gira(-Math.sign(ax) * Math.PI / 6); giroPronto.v = false; } if (Math.abs(ax) < .3) giroPronto.v = true; } }
+    if (id === 'right') { zm = Math.abs(ay) > .2 ? -ay : 0; g = Math.abs(ax) > .18 ? ax : 0; if (!giroFluido && !vVR && !gVR) { if (giroPronto.v && Math.abs(ax) > .65) { gira(-Math.sign(ax) * Math.PI / 6); giroPronto.v = false; } if (Math.abs(ax) < .3) giroPronto.v = true; } }
     // A o X: riprende la visita guidata; B o Y: un passo indietro (video, cartellino, menù)
     const a = !!gp.buttons[4]?.pressed, b = !!gp.buttons[5]?.pressed;
-    if (a && !premuti[id + 'a']) riprendiGuida(0);
+    if (a && !premuti[id + 'a'] && !gVR) riprendiGuida(0);
     if (b && !premuti[id + 'b']) tornaIndietro();
     premuti[id + 'a'] = a; premuti[id + 'b'] = b;
   }
-  giroVel += ((giroFluido && !vVR ? -g * 1.45 : 0) - giroVel) * (1 - Math.exp(-dt / .09)); if (Math.abs(giroVel) > .01) gira(giroVel * dt);
+  giroVel += ((giroFluido && !vVR && !gVR ? -g * 1.45 : 0) - giroVel) * (1 - Math.exp(-dt / .09)); if (Math.abs(giroVel) > .01) gira(giroVel * dt);
+  if (gVR) { if (zm || out.f || out.l) { gVR.x += out.l * dt * .6 / gVR.z; gVR.y += out.f * dt * .6 / gVR.z; zoomVR(Math.exp(zm * dt * 1.3)); } out.f = out.l = 0; }   // levetta sinistra per spostarsi sulla foto, destra per avvicinarsi
   if (vVR) out.f = out.l = 0;
   return out;
 }
@@ -822,7 +917,7 @@ function aggiornaRaggi() {
   anelloTP.visible = false; let scelto = null;
   for (const c of controllori) {
     const { linea, punto, src } = c.userData; linea.visible = punto.visible = false; if (!src) continue;
-    const m = mira(c); linea.visible = !vVR; if (!m) continue;
+    const m = mira(c); linea.visible = !vVR && !gVR; if (!m) continue;
     if (m.tipo === 'terra') { if (!anelloTP.visible) { anelloTP.visible = true; anelloTP.position.set(m.p.x, .03, m.p.z); } continue; }
     if (vVR && !m.b) continue;
     punto.visible = true; punto.position.copy(vO).addScaledVector(vD, m.d - .004); punto.quaternion.copy(camera.getWorldQuaternion(qW)); punto.scale.setScalar(Math.max(.5, m.d * .6)); if (m.b) scelto = m;
@@ -830,11 +925,11 @@ function aggiornaRaggi() {
   for (const p of PANNELLI) if (p.mesh.visible) p.evidenzia(scelto && scelto.p === p ? scelto.b : null);
 }
 renderer.xr.addEventListener('sessionstart', () => {
-  camera.position.set(0, 0, 0); qualita.n = 0; qualita.t = 0; menuSu = false;
+  if (fotoAperta) chiudiFoto(); camera.position.set(0, 0, 0); qualita.n = 0; qualita.t = 0; menuSu = false; if (!stato.partito) parti();
   const s = renderer.xr.getSession(); try { const r = s.supportedFrameRates; if (r && s.updateTargetFrameRate) s.updateTargetFrameRate([...r].includes(72) ? 72 : r[0]).catch(() => { }); } catch { }
   if (stato.modo === 'sosta' && tappe[stato.tappa].tipo === 'foto') schedaVR(tappe[stato.tappa].e);
 });
-renderer.xr.addEventListener('sessionend', () => { fermaVideoVR(false); camera.position.set(0, OCCHI, 0); rig.rotation.set(0, 0, 0); occhio.yaw = occhio.pitch = 0; anelloTP.visible = false; for (const p of PANNELLI) p.mesh.visible = false; for (const c of controllori) c.userData.linea.visible = c.userData.punto.visible = false; });
+renderer.xr.addEventListener('sessionend', () => { chiudiFotoVR(); fermaVideoVR(false); camera.position.set(0, OCCHI, 0); rig.rotation.set(0, 0, 0); occhio.yaw = occhio.pitch = 0; anelloTP.visible = false; for (const p of PANNELLI) p.mesh.visible = false; for (const c of controllori) c.userData.linea.visible = c.userData.punto.visible = false; });
 
 // ---------- fluidità ----------
 // Si misura il tempo vero tra un fotogramma e l'altro; se il visore o il computer non ci stanno dietro, si toglie ciò che è lontano.
@@ -946,13 +1041,17 @@ function parti() {
 }
 $('#parti').onclick = parti;
 // musica: si passa al brano dell'era quando si attraversa l'arco
-setInterval(() => { if (stato.partito) suonaBrano(eraDi(stato.s)); }, 500);
+let erB = false;
+setInterval(() => {
+  if (!stato.partito) return; suonaBrano(eraDi(stato.s));
+  const b = bloccata(); if (b) svegliaMusica(); if (b !== erB) { erB = b; menuVR.disegna(); }   // se qualcosa la ferma, riparte da sola; se serve un grilletto, il menù lo dice
+}, 500);
 
 // prima di partire si disegna una volta ogni cosa, fuori dallo schermo: così nessun materiale si prepara durante il viaggio
 function prova() {
   const t = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType }), s0 = stato.s; scene.traverse(o => { if (o.isMesh) o.userData.vis = o.visible; });
   const zz = []; ere.forEach((e, i) => { if (mondi[i]) zz.push((e.a + e.b) / 2, e.b - 4); }); zz.push(2);
-  for (const z of zz) { stato.s = z; window.__dtFisso = .001; ciclo(0); for (const p of PANNELLI) p.mesh.visible = true; anelloTP.visible = true; renderer.setRenderTarget(t); renderer.render(scene, camera); renderer.setRenderTarget(null); if (renderer.xr.enabled && !composer) renderer.render(scene, camera); for (const p of PANNELLI) p.mesh.visible = false; anelloTP.visible = false; }
+  for (const z of zz) { stato.s = z; window.__dtFisso = .001; ciclo(0); for (const p of PANNELLI) p.mesh.visible = true; anelloTP.visible = fotoG.visible = buioG.visible = true; renderer.setRenderTarget(t); renderer.render(scene, camera); renderer.setRenderTarget(null); if (renderer.xr.enabled && !composer) renderer.render(scene, camera); for (const p of PANNELLI) p.mesh.visible = false; anelloTP.visible = fotoG.visible = buioG.visible = false; }
   delete window.__dtFisso; stato.s = s0; t.dispose();
 }
 async function avvia() {
@@ -964,12 +1063,12 @@ async function avvia() {
   const era0 = caricaEra(0, true), altre = visore ? ERE.map((_, i) => i).slice(1).map(i => segui(era0.then(() => caricaEra(i, true)))) : [];
   const [, o] = await Promise.all([segui(biblio.carica(CENTRO)), segui(M3.mondo('oggetti')), segui(era0), ...altre, segui(new Promise(r => { if (vlTex.image) r(); else { const k = setInterval(() => { if (vlTex.image) { clearInterval(k); r(); } }, 100); setTimeout(r, 8000); } }))]); oggetti = o;
   archi(); await segui(preparaFoto()); raggiDiLuna(); aggiornaCielo(0); fotografaSala();
-  for (const b of [barraVideo, menuVR]) b.disegna();
+  for (const b of [barraVideo, barraFoto, menuVR]) b.disegna();
   await Promise.all(esposti.slice(0, 3).map(e => { const p = caricaFoto(e, 1000); while (coda.length) coda.shift().fai(); return Promise.race([p, new Promise(r => setTimeout(r, 1))]); }));
   prova();
   $('#stato').textContent = `${esposti.length} foto, sei mondi da attraversare.`;
-  $('#parti').disabled = false; $('#parti').textContent = 'Inizia il viaggio';
+  $('#vr-porta').disabled = $('#vr').disabled = false; $('#vr-porta').textContent = 'Entra nel visore'; $('#parti').disabled = false; $('#parti').textContent = 'Inizia il viaggio';
   aggiornaDove(); renderer.setAnimationLoop(ciclo);
 }
 avvia();
-window.__viaggio = { stato, tappe, ere, esposti, vaiTappa, renderer, scene, camera, rig, ciclo, SCIOGLI, parti, LEGGERO, composer, bloom, piatti, suonaBrano, occhio, tasti, joy, posiziona, entraLibero, riprendiGuida, apriVideo, chiudiVideo, cieloVero, biblio, mondi, caricaEra, mira, grilletto, videoVR, fermaVideoVR, schedaVR, nascondiScheda, menuVR, barraVideo, PANNELLI, tornaIndietro, aggiornaMenu, aggiornaRaggi, controllori, qualita, applicaQualita, coda, M3, THREE, esciDalVisore, gira };
+window.__viaggio = { stato, tappe, ere, esposti, vaiTappa, renderer, scene, camera, rig, ciclo, SCIOGLI, parti, LEGGERO, composer, bloom, piatti, suonaBrano, occhio, tasti, joy, posiziona, entraLibero, riprendiGuida, apriVideo, chiudiVideo, cieloVero, biblio, mondi, caricaEra, mira, grilletto, videoVR, fermaVideoVR, schedaVR, nascondiScheda, menuVR, barraVideo, PANNELLI, tornaIndietro, aggiornaMenu, aggiornaRaggi, controllori, qualita, applicaQualita, coda, M3, THREE, esciDalVisore, gira, apriFoto, chiudiFoto, zoomFoto, fotoGrandeVR, chiudiFotoVR, zoomVR, barraFoto, fotoG, sbloccaMusica, svegliaMusica, punto, get gVR() { return gVR; }, get zitta() { return zitta; } };

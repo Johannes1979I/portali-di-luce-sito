@@ -43,7 +43,8 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 #scheda h3{font:700 11px Instrument,Arial,sans-serif;letter-spacing:.14em;color:#d9b56a;margin:12px 0 3px}
 #scheda p{margin:0;font-size:17px;line-height:1.42;color:#eee3cc}
 #scheda .scatto{font:400 12px/1.5 Instrument,Arial,sans-serif;color:#b9a682;margin-top:12px;border-top:1px solid rgba(255,210,122,.2);padding-top:9px}
-#scheda .azioni{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#scheda .azioni{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+#scheda .azioni .bott{padding-left:12px;padding-right:12px;white-space:nowrap}
 #titolo{position:fixed;left:0;right:0;top:30%;text-align:center;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.4s;text-shadow:0 2px 30px rgba(0,0,0,.8)}
 #titolo.su{opacity:1}
 #titolo small{display:block;font:700 13px Instrument,Arial,sans-serif;letter-spacing:.3em;color:var(--oro);text-transform:uppercase}
@@ -57,13 +58,17 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 #porta .piccolo{font:400 14px/1.5 Instrument,Arial,sans-serif;color:#bda77f}
 #porta .bott{font-size:17px;padding:13px 26px;margin-top:14px}
 #scheda.su~#joy{visibility:hidden}
+#foto-grande{position:fixed;inset:0;z-index:7;display:none;background:rgba(4,3,2,.95);touch-action:none;cursor:grab;overflow:hidden}
+#foto-grande.su{display:block}
+#foto-grande img{position:absolute;left:50%;top:50%;width:min(96vw,calc((100vh - 120px)*var(--ar,1.5)));aspect-ratio:var(--ar,1.5);object-fit:contain;margin-top:-22px;transform:translate(-50%,-50%);user-select:none;-webkit-user-drag:none}
+#foto-grande .barra-foto{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}
+#foto-grande .bott{background:rgba(22,14,8,.92);white-space:nowrap}
 #porta .stato{font:400 13px Instrument,Arial,sans-serif;color:#bda77f;margin-top:12px;min-height:1.4em}
 #fine{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:4;background:rgba(6,4,2,.55)}
 #fine.su{display:flex}
 #fine .box{text-align:center;max-width:30rem;margin:18px}
 #fine h2{font:400 40px/1.1 Fraunces,Georgia,serif;margin:0 0 10px}
-#vr{position:static!important;width:auto!important;left:auto!important;bottom:auto!important;font:700 14px Instrument,Arial,sans-serif!important;
-  color:#1b1508!important;background:var(--oro)!important;border:0!important;border-radius:999px!important;padding:10px 16px!important;opacity:1!important}
+#vr-porta{margin-right:8px}#parti.secondo{opacity:.85}
 #joy{position:fixed;left:18px;bottom:84px;width:116px;height:116px;border-radius:50%;border:1px solid rgba(255,210,122,.6);
   background:radial-gradient(rgba(22,14,8,.25),rgba(22,14,8,.6));z-index:3;touch-action:none;display:flex;align-items:center;justify-content:center}
 #joy[hidden]{display:none}
@@ -100,7 +105,7 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 <div class="barra">
   <a class="casa" href="../">Portali di luce<small>Il viaggio nella mostra</small></a>
   <div id="dove" aria-live="polite"></div>
-  <div class="dx"><button class="bott" id="suono" type="button">Musica: sì</button><span id="vrqui"></span></div>
+  <div class="dx"><button class="bott" id="suono" type="button">Musica: sì</button><button class="bott" id="vr" type="button" hidden disabled>Entra nel visore</button></div>
 </div>
 <div id="titolo" aria-live="polite"><small></small><b></b><i></i></div>
 <aside id="scheda" aria-live="polite"></aside>
@@ -114,6 +119,8 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 <div id="aiuto" aria-live="polite"></div>
 <div id="sala-video" role="dialog" aria-label="Video del portale"><div class="velo"></div>
   <div class="schermo"><iframe title="Video del portale" allow="autoplay; fullscreen"></iframe><button class="bott" id="salta" type="button">Salta ▸</button></div></div>
+<div id="foto-grande" role="dialog" aria-label="La foto ingrandita"><img alt="" draggable="false">
+  <div class="barra-foto"><button class="bott" id="fg-meno" type="button" aria-label="Allontana">−</button><button class="bott" id="fg-piu" type="button" aria-label="Avvicina">+</button><button class="bott" id="fg-chiudi" type="button">Chiudi ✕</button></div></div>
 <div id="fine"><div class="box"><h2>Sei tornato a casa</h2>
   <p>Ottanta portali, dal Permiano a questa notte. La luce che hai visto è partita quando accadeva tutto questo.</p>
   <p><button class="bott" id="ancora" type="button">Ricomincia il viaggio</button> <a class="bott" href="../" style="text-decoration:none;display:inline-block;line-height:normal">Torna alla mostra</a></p></div></div>
@@ -121,14 +128,15 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
   <div class="box">
     <h1 id="titolo-porta">Il viaggio nella mostra</h1>
     <p>Lux ti guida attraverso le ottanta foto del cielo di «Portali di luce». La biblioteca, a ogni era, diventa il mondo di quel tempo.</p>
-    <p class="piccolo">Circa quindici minuti, con la musica. Davanti a ogni foto il viaggio si ferma: leggi il cartellino, guarda il video del portale (con «Salta» si va avanti), poi si riparte da solo. Trascina per guardarti intorno, frecce ◂ ▸ per andare avanti o indietro. Puoi anche camminare da solo nella sala: W A S D o le frecce ↑ ↓, sul telefono il cerchio in basso; «Riprendi la visita guidata» ti riporta da Lux.</p>
-    <p class="piccolo">Con il visore: levetta sinistra per camminare, destra per girarti; punta e premi il grilletto per scegliere una foto, un pulsante o il punto del pavimento dove andare. B o Y fa un passo indietro: esce dal video, chiude il cartellino, apre il menù. Nel menù, in basso davanti a te, c'è «Esci dal VR».</p>
+    <p class="piccolo">Circa quindici minuti, con la musica. Davanti a ogni foto il viaggio si ferma: leggi il cartellino, guarda il video del portale (con «Salta» si va avanti), ingrandisci la foto, poi si riparte da solo. Trascina per guardarti intorno, frecce ◂ ▸ per andare avanti o indietro. Puoi anche camminare da solo nella sala: W A S D o le frecce ↑ ↓, sul telefono il cerchio in basso; «Riprendi la visita guidata» ti riporta da Lux.</p>
+    <p class="piccolo">Con il visore: premi «Entra nel visore» qui sotto (non il pulsante VR del browser); levetta sinistra per camminare, destra per girarti; punta e premi il grilletto per scegliere una foto, un pulsante o il punto del pavimento dove andare. B o Y fa un passo indietro: esce dal video, chiude il cartellino, apre il menù. Con «Ingrandisci» la foto si apre grande: grilletto o levetta destra per avvicinarti, levetta sinistra per spostarti. Nel menù, in basso davanti a te, c'è «Esci dal VR».</p>
     <p class="piccolo">Sopra la volta di vetro c'è il cielo vero di questo momento sopra l'Italia (stelle e costellazioni da d3-celestial di Olaf Frohn, Via Lattea da NASA/Goddard SVS). Pietre, piante e arredi nascono anche da modelli di Poly Haven (CC0).</p>
+    <button class="bott" id="vr-porta" type="button" hidden disabled>Preparo il visore…</button>
     <button class="bott" id="parti" type="button" disabled>Preparo la biblioteca…</button>
     <div class="stato" id="stato"></div>
   </div>
 </div>
-<script type="module" src="viaggio.js?v=10"></script>
+<script type="module" src="viaggio.js?v=13"></script>
 <script src="../../stile/menu.js" defer></script>
 </body>
 </html>
