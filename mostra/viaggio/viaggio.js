@@ -795,7 +795,7 @@ function mostraScheda(e) {
   const f = e.f, s = f.scatto || {};
   const sc = [s.data, s.telescopio, s.camera, s.filtri, s.integrazione && 'integrazione ' + s.integrazione].filter(Boolean).join(' · ');
   $('#scheda').innerHTML = `<div class="num">Portale ${parseInt(f.n, 10)} · ${esc(ere[e.i].p.num)}</div><h2>${esc(f.nome)}</h2>
-    <p class="meta">${esc(f.costellazione)} · ${esc(f.distanza)}</p><p class="part">La luce è partita ${esc(f.partenza)}</p>
+    <p class="meta">${esc(f.costellazione)} · ${esc(f.distanza)}</p><p class="part">${esc(f.voce || 'La luce è partita')} ${esc(f.partenza)}</p>
     <h3>NEL CIELO</h3><p>${esc(f.scienza)}</p><h3>SULLA TERRA</h3><p>${f.sigillo ? 'Questo portale si apre leggendo il libro.' : esc(f.storia)}</p>
     ${sc ? `<div class="scatto">${esc(sc)}</div>` : ''}
     <div class="azioni">${f.sigillo ? '' : '<button class="bott" id="video" type="button">Guarda il video ▸</button>'}<button class="bott" id="ingrandisci" type="button">Ingrandisci</button><button class="bott" id="resta" type="button">Resta qui</button><button class="bott" id="chiudi" type="button">Chiudi ✕</button></div>`;
@@ -882,7 +882,7 @@ function schedaVR(e) {
   const scrivi = (g, k, vero) => {
     let y = 48 + 40 * k; const riga = (t, stile, px, fam, col, lh) => { g.font = `${stile} ${Math.round(px * k)}px ${fam}`; g.fillStyle = col; let r = ''; for (const w of String(t).split(' ')) { if (g.measureText(r + w).width > 800) { if (vero) g.fillText(r, 50, y); y += lh * k; r = ''; } r += w + ' '; } if (vero) g.fillText(r, 50, y); y += lh * k; };
     const SE = 'Crimson, Georgia'; riga(`PORTALE ${parseInt(f.n, 10)}`, '700', 26, FONT, '#e3bd6b', 56); riga(f.nome, '400', 54, 'Fraunces, Georgia', '#fbf1dc', 60);
-    riga(`${f.costellazione} · ${f.distanza}`, '400', 24, FONT, '#cdbb98', 32); y += 8 * k; riga(`La luce è partita ${f.partenza}`, 'italic 400', 32, SE, '#ffd27a', 38); y += 16 * k;
+    riga(`${f.costellazione} · ${f.distanza}`, '400', 24, FONT, '#cdbb98', 32); y += 8 * k; riga(`${f.voce || 'La luce è partita'} ${f.partenza}`, 'italic 400', 32, SE, '#ffd27a', 38); y += 16 * k;
     riga('NEL CIELO', '700', 24, FONT, '#e3bd6b', 36); riga(f.scienza, '400', 30, SE, '#eee3cc', 36); y += 14 * k;
     riga('SULLA TERRA', '700', 24, FONT, '#e3bd6b', 36); riga(f.sigillo ? 'Questo portale si apre leggendo il libro.' : f.storia, '400', 30, SE, '#eee3cc', 36); return y;
   };
