@@ -1,5 +1,51 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Portali di luce</title>
-<script>location.replace("https://johannes1979i.github.io/portali-di-luce-video/musiche/lux/")</script><meta http-equiv="refresh" content="0;url=https://johannes1979i.github.io/portali-di-luce-video/musiche/lux/">
-<style>html{background:#05060c;color:#dfe4ec;font:1.1rem Georgia,serif}body{min-height:90vh;display:grid;place-items:center;text-align:center;margin:1rem}a{color:#ffd27a}</style></head>
-<body><p>Il portale si sta aprendo…<br><a href="https://johannes1979i.github.io/portali-di-luce-video/musiche/lux/">Se non si apre da solo, tocca qui.</a></p></body></html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lux · Portali di luce</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Fraunces;src:url(../../caratteri/Fraunces-Regular.woff2)}@font-face{font-family:Fraunces;font-weight:600;src:url(../../caratteri/Fraunces-SemiBold.woff2)}@font-face{font-family:Fraunces;font-style:italic;src:url(../../caratteri/Fraunces-Italic.woff2)}@font-face{font-family:Manrope;src:url(../../caratteri/InstrumentSans-Regular.woff2)}@font-face{font-family:Manrope;font-weight:600 700;src:url(../../caratteri/InstrumentSans-Bold.woff2)}
+:root{color-scheme:dark;--bg:#05060d;--ink:#f4f1ea;--dim:#a9a6b8;--lux:#ffd27a;--line:#23243a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Manrope,system-ui,sans-serif;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 38%,rgba(255,210,122,.10),transparent 60%),var(--bg)}
+main{max-width:520px;width:100%;text-align:center}
+.libro{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 28px}
+h1{font:600 clamp(30px,8vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
+.sotto{font:italic 400 18px/1.4 Fraunces,Georgia,serif;color:var(--dim);margin:0 0 40px}
+button{width:112px;height:112px;border-radius:50%;border:0;cursor:pointer;background:rgba(10,10,22,.8);
+  box-shadow:0 0 0 1px rgba(255,210,122,.55),0 0 40px rgba(255,210,122,.18);display:grid;place-items:center;margin:0 auto}
+button svg{width:40px;height:40px;fill:var(--lux)}
+button:focus-visible{outline:2px solid var(--lux);outline-offset:4px}
+.barra{height:3px;background:var(--line);border-radius:2px;margin:40px 0 8px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--lux)}
+.tempo{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.nota{margin-top:36px;font:italic 15px/1.5 Fraunces,Georgia,serif;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<p class="libro">Portali di luce</p>
+<h1>Lux</h1>
+<p class="sotto">La musica della luce che ti accompagna</p>
+<button id="b" aria-label="Ascolta"><svg viewBox="0 0 24 24" id="ic"><path d="M8 5v14l11-7z"/></svg></button>
+<div class="barra"><i id="p"></i></div>
+<div class="tempo" id="t">0:00</div>
+<p class="nota">La luce è memoria.</p>
+<audio id="a" src="lux.mp3" preload="auto"></audio>
+</main>
+<script>
+const a=document.getElementById('a'),b=document.getElementById('b'),ic=document.getElementById('ic'),p=document.getElementById('p'),t=document.getElementById('t');
+const PLAY='<path d="M8 5v14l11-7z"/>',PAUSA='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+b.onclick=()=>a.paused?a.play():a.pause();
+a.onplay=()=>{ic.innerHTML=PAUSA;b.setAttribute('aria-label','Pausa')};
+a.onpause=()=>{ic.innerHTML=PLAY;b.setAttribute('aria-label','Ascolta')};
+a.ontimeupdate=()=>{p.style.width=(a.currentTime/(a.duration||1)*100)+'%';t.textContent=mmss(a.currentTime)+(a.duration?' / '+mmss(a.duration):'')};
+a.play().catch(()=>{});
+</script>
+</body>
+</html>

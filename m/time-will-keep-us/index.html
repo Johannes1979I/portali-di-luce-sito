@@ -1,5 +1,48 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Portali di luce</title>
-<script>location.replace("https://johannes1979i.github.io/portali-di-luce-video/musiche/time-will-keep-us/")</script><meta http-equiv="refresh" content="0;url=https://johannes1979i.github.io/portali-di-luce-video/musiche/time-will-keep-us/">
-<style>html{background:#05060c;color:#dfe4ec;font:1.1rem Georgia,serif}body{min-height:90vh;display:grid;place-items:center;text-align:center;margin:1rem}a{color:#ffd27a}</style></head>
-<body><p>Il portale si sta aprendo…<br><a href="https://johannes1979i.github.io/portali-di-luce-video/musiche/time-will-keep-us/">Se non si apre da solo, tocca qui.</a></p></body></html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time will keep us · Portali di luce</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Fraunces;src:url(../../caratteri/Fraunces-Regular.woff2)}@font-face{font-family:Fraunces;font-weight:600;src:url(../../caratteri/Fraunces-SemiBold.woff2)}@font-face{font-family:Fraunces;font-style:italic;src:url(../../caratteri/Fraunces-Italic.woff2)}@font-face{font-family:Manrope;src:url(../../caratteri/InstrumentSans-Regular.woff2)}@font-face{font-family:Manrope;font-weight:600 700;src:url(../../caratteri/InstrumentSans-Bold.woff2)}
+:root{color-scheme:dark;--bg:#05060d;--ink:#f4f1ea;--dim:#a9a6b8;--lux:#ffd27a;--line:#23243a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Manrope,system-ui,sans-serif;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 38%,rgba(255,210,122,.10),transparent 60%),var(--bg)}
+main{max-width:960px;width:100%;text-align:center}
+.libro{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 28px}
+h1{font:600 clamp(30px,8vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
+.sotto{font:italic 400 18px/1.4 Fraunces,Georgia,serif;color:var(--dim);margin:0 0 28px}
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 60px rgba(255,210,122,.14)}
+video{width:100%;height:100%;display:block;background:#000}
+button{position:absolute;inset:0;width:100%;height:100%;border:0;cursor:pointer;background:rgba(5,6,13,.12);display:grid;place-items:center}
+button span{width:88px;height:88px;border-radius:50%;background:rgba(10,10,22,.8);display:grid;place-items:center;
+  box-shadow:0 0 0 1px rgba(255,210,122,.55),0 0 40px rgba(255,210,122,.18)}
+button svg{width:34px;height:34px;fill:var(--lux)}
+button:focus-visible{outline:2px solid var(--lux);outline-offset:-4px}
+button[hidden]{display:none}
+.nota{margin-top:36px;font:italic 15px/1.5 Fraunces,Georgia,serif;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<p class="libro">Portali di luce</p>
+<h1>Time will keep us</h1>
+<p class="sotto">La canzone della sera dell’Epifania</p>
+<div class="video">
+<video id="v" src="https://johannes1979i.github.io/portali-di-luce-video/musiche/time-will-keep-us/time-will-keep-us.mp4" poster="time-will-keep-us.jpg" preload="metadata" playsinline aria-label="Il video della canzone Time will keep us"></video>
+<button id="b" aria-label="Guarda il video"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+</div>
+<p class="nota">Quello che il tempo non cancella.</p>
+</main>
+<script>
+const v=document.getElementById('v'),b=document.getElementById('b');
+b.onclick=()=>{v.play();v.focus()};
+v.onplay=()=>{b.hidden=true;v.controls=true};
+v.onended=()=>{v.controls=false;v.load();b.hidden=false};
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+/* La pagina del video aperta dal QR (/v/NN/): solo i caratteri e quello che cambia rispetto a motore.css, che si carica prima */
+@font-face{font-family:Fraunces;src:url(../caratteri/Fraunces-Regular.woff2)}
+@font-face{font-family:Fraunces;font-weight:600;src:url(../caratteri/Fraunces-SemiBold.woff2)}
+@font-face{font-family:Fraunces;font-style:italic;src:url(../caratteri/Fraunces-Italic.woff2)}
+@font-face{font-family:Manrope;src:url(../caratteri/InstrumentSans-Regular.woff2)}
+@font-face{font-family:Manrope;font-weight:600 700;src:url(../caratteri/InstrumentSans-Bold.woff2)}
+html,body{background:#05060d;color:#f4f1ea;margin:0;font-family:Manrope,system-ui,sans-serif}
+.attesa{text-align:center;padding:30vh 1rem}
+.attesa button{font:inherit;color:#05060d;background:#ffd27a;border:0;border-radius:999px;padding:.7rem 1.3rem;min-height:44px;margin-top:1rem;cursor:pointer}
+/* «Registra video» serve solo all'autore, sulla copia di lavoro */
+#recb,#rec{display:none!important}
