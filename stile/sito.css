@@ -1,6 +1,7 @@
 /* Portali di Luce · stile del sito. Oro per il nome del libro, per la luce e per ciò che si apre (come nel trailer e nei video); argento per gli altri titoli. */
 @font-face{font-family:Fraunces;src:url(../caratteri/Fraunces-Regular.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Fraunces;font-weight:600;src:url(../caratteri/Fraunces-SemiBold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Great Vibes";src:url(../caratteri/GreatVibes-Regular.woff) format("woff");font-display:swap}
 @font-face{font-family:Crimson;src:url(../caratteri/CrimsonPro-Regular.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Crimson;font-style:italic;src:url(../caratteri/CrimsonPro-Italic.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Crimson;font-weight:700;src:url(../caratteri/CrimsonPro-Bold.woff2) format("woff2");font-display:swap}
@@ -34,7 +35,7 @@ p a,li a,dd a{text-decoration-color:var(--lux)}a:hover{color:var(--lux)}
 /* testata */
 .testa{position:absolute;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.1rem var(--bordo)}
 .testa.piena{position:relative;border-bottom:1px solid var(--filo)}
-.marchio{font:600 1.35rem/1 var(--titoli);color:var(--lux);text-decoration:none;white-space:nowrap;padding:.6rem 0}
+.marchio{font:400 1.85rem/1 "Great Vibes",var(--titoli);color:var(--lux);text-decoration:none;white-space:nowrap;padding:.6rem 0}
 .menu ul{display:flex;gap:clamp(1rem,2.1vw,2rem)}
 .menu a{display:block;font:400 1rem/1 var(--dati);color:var(--argento);text-decoration:none;padding:.9rem 0;border-bottom:1px solid transparent}
 .menu a:hover,.menu a[aria-current]{border-color:var(--lux);color:var(--argento)}
@@ -60,7 +61,7 @@ p a,li a,dd a{text-decoration-color:var(--lux)}a:hover{color:var(--lux)}
 @media(prefers-reduced-motion:no-preference){.cielo img.on{animation:respira 16s ease-in-out infinite alternate}@keyframes respira{to{transform:scale(1.05)}}}
 .macchina::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,9,17,.72) 0,rgba(7,9,17,.12) 34%,rgba(7,9,17,.1) 46%,rgba(7,9,17,.86) 74%,var(--notte) 100%),linear-gradient(90deg,rgba(7,9,17,.55),transparent 55%)}
 .titolo{padding:0 var(--bordo)}
-.titolo h1{font-weight:600;font-size:clamp(3.2rem,10.6vw,10rem);line-height:.95;letter-spacing:-.022em;margin-left:-.035em;color:var(--lux);text-shadow:0 2px 30px rgba(7,9,17,.6)}
+.titolo h1{font-family:"Great Vibes",var(--titoli);font-weight:400;font-size:clamp(3.8rem,12.5vw,11.5rem);line-height:1.05;letter-spacing:0;margin-left:0;color:var(--lux);text-shadow:0 2px 30px rgba(7,9,17,.6)}
 .titolo p{max-width:27em;margin-top:1.3rem;font-size:clamp(1.2rem,1.7vw,1.5rem);line-height:1.4;color:var(--argento)}
 .conto{padding:1.5rem var(--bordo) 0;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.2rem clamp(1.5rem,4vw,4rem);align-items:end}
 .conto h2{font:400 1.15rem/1.3 var(--libro);color:var(--testo);margin-bottom:.8rem}
