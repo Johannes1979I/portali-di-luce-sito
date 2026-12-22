@@ -8,7 +8,7 @@ const ap=$('.apri'),tu=$('#tutto');if(ap&&tu){ap.onclick=()=>{tu.showModal();doc
  let scelto=null;tu.onclose=()=>{document.body.style.overflow='';if(scelto){const q=scelto.hash&&scelto.pathname===location.pathname&&document.querySelector(scelto.hash);scelto=null;if(q){q.scrollIntoView({behavior:calmo?'auto':'smooth'});q.querySelector('button')?.focus({preventScroll:true})}}else ap.focus({preventScroll:true})};
  tu.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.classList.contains('posta'))return;if(a.hash&&a.pathname===location.pathname){e.preventDefault();history.pushState(null,'',a.hash)}scelto=a;tu.close()})}
 // trailer: il video si scarica solo al clic
-$$('.trailer').forEach(t=>$('button',t).onclick=()=>{const v=document.createElement('video');v.src=t.dataset.video;v.controls=v.autoplay=true;v.playsInline=true;v.poster=$('img',t).src;v.setAttribute('aria-label',t.dataset.nome||'Trailer di Portali di luce');t.replaceChildren(v);v.play().catch(()=>{});v.focus()});
+$$('.trailer').forEach(t=>$('button',t).onclick=()=>{const v=document.createElement('video');v.src=t.dataset.video;v.controls=v.autoplay=true;v.playsInline=true;v.poster=$('img',t).src;v.setAttribute('aria-label',t.dataset.nome||'Trailer di Portali di Luce');t.replaceChildren(v);v.play().catch(()=>{});v.focus()});
 // le porte si aprono quando entrano nello schermo
 if('IntersectionObserver'in window){const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vista');io.unobserve(e.target)}}),{threshold:.45});$$('.porta').forEach(p=>io.observe(p))}else $$('.porta').forEach(p=>p.classList.add('vista'));
 // il video di un portale si apre a tutta pagina

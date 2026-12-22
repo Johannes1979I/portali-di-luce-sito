@@ -1,4 +1,4 @@
-// Il viaggio nella mostra di «Portali di luce» (17 dicembre 2026).
+// Il viaggio nella mostra di «Portali di Luce» (17 dicembre 2026).
 // Lux guida il visitatore lungo un sentiero dentro una biblioteca antica; a ogni era la biblioteca si sbriciola in scintille
 // e si apre sul paesaggio di quel tempo, poi si ricompone. Davanti a ogni foto il viaggio si ferma e compare il cartellino.
 // Gli ambienti sono modellati e illuminati in anticipo (Sito/strumenti/viaggio3d, motore in mondo3d.js): nessuna lampada viva,
@@ -709,7 +709,7 @@ function passaDentro() {
   cz.fase = canz.fase = 'canta'; cz.t = 0; cz.riposa = 2; cz.toni = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
   canz.scena.add(rig); for (const c of controllori) canz.scena.add(c.userData.punto); canz.fiume.visible = false; cz.casa.apri(0); M3.LUXC.value.copy(LUXC0);
   occhio.yaw = occhio.pitch = 0; if (!renderer.xr.isPresenting && !window.__fintoVR) camera.quaternion.identity();
-  document.body.classList.add('canta'); $('#esci-canzone').hidden = false; $('#dove').innerHTML = '<b>Time will keep us</b>La canzone di Portali di luce'; quieta();
+  document.body.classList.add('canta'); $('#esci-canzone').hidden = false; $('#dove').innerHTML = '<b>Time will keep us</b>La canzone di Portali di Luce'; quieta();
   canz.entra(musicaSi).catch(() => { canz.v.muted = true; return canz.v.play(); }).catch(() => esciCanzone());
   canz.finita = esciCanzone;
 }
