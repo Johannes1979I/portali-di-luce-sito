@@ -37,13 +37,18 @@ p a,li a,dd a{text-decoration-color:var(--lux)}a:hover{color:var(--lux)}
 .testa.piena{position:relative;border-bottom:1px solid var(--filo)}
 .marchio{font:400 1.85rem/1 "Great Vibes",var(--titoli);color:var(--lux);text-decoration:none;white-space:nowrap;padding:.6rem 0}
 .menu ul{display:flex;gap:clamp(1rem,2.1vw,2rem)}
-.menu a{display:block;font:400 1rem/1 var(--dati);color:var(--argento);text-decoration:none;padding:.9rem 0;border-bottom:1px solid transparent}
+.menu a{display:block;white-space:nowrap;font:400 1rem/1 var(--dati);color:var(--argento);text-decoration:none;padding:.9rem 0;border-bottom:1px solid transparent}
 .menu a:hover,.menu a[aria-current]{border-color:var(--lux);color:var(--argento)}
 .menu{margin-left:auto}.menu .solo-m{display:none}
 @media(max-width:899px){.testa .menu{display:none}}
 /* il menù in alto a destra: tutti i contenuti */
 .apri{display:inline-flex;align-items:center;gap:.6em;min-height:44px;padding:.45em 1.15em;border:1px solid rgba(255,210,122,.55);border-radius:999px;background:rgba(7,9,17,.55);color:var(--argento);font:700 1rem/1 var(--dati);cursor:pointer;flex:none}
 .apri:hover,.apri:focus-visible{border-color:var(--lux);color:var(--lux)}.apri svg{width:1.05em;height:.75em;stroke:currentColor;stroke-width:2;fill:none}
+/* il selettore di lingua, accanto al menù: IT · EN */
+.lingue{display:flex;align-items:center;flex:none;margin-right:-1.2rem}.lingue a{display:inline-flex;align-items:center;min-height:44px;padding:0 .55em;font:700 .9rem/1 var(--dati);letter-spacing:.08em;color:var(--grigio);text-decoration:none}
+.lingue a+a{border-left:1px solid var(--filo)}.lingue a:hover{color:var(--argento)}.lingue a[aria-current]{color:var(--lux)}
+@media(max-width:899px){.testa{gap:.7rem}.testa .lingue{margin-left:auto;margin-right:0}.lingue a{padding:0 .45em}}
+@media(max-width:420px){.testa .marchio{font-size:1.5rem}.testa .apri{padding:.45em .9em}}
 .tutto{overflow:auto;background:radial-gradient(ellipse at 80% 0,#151b30,var(--notte) 60%)}.tutto[open]{animation:tutto-su .25s ease-out}@keyframes tutto-su{from{opacity:0}}
 .tutto-testa{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.1rem var(--bordo)}
 .chiudi-tutto{min-height:44px;padding:.45em 1.15em;border:1px solid rgba(255,210,122,.55);border-radius:999px;background:none;color:var(--argento);font:700 1rem var(--dati);cursor:pointer}.chiudi-tutto:hover{border-color:var(--lux);color:var(--lux)}
