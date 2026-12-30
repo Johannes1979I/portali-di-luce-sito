@@ -5,9 +5,9 @@ import * as THREE from 'three';
 export const SCIOGLI = { value: 0 }, TEMPO = { value: 0 }, LUX = { value: new THREE.Vector3(0, 1.7, -3) }, LUXC = { value: new THREE.Vector3(1, .72, .42) };
 export const NEBBIA = { value: new THREE.Vector4(.03, .014, .006, 0) }, NEBD = { value: new THREE.Vector3(.02, 0, 0) };   // colore; densità, quota
 export const AMBM = { value: new THREE.Vector3(.5, .33, .2) }, AMBB = { value: new THREE.Vector3(.12, .08, .05) };
-const CUBO = { value: null }, NOISET = { value: null }, SPEC = { value: 1 }, BUIO = { value: 1 };
-export const CONDIVISI = { uSciogli: SCIOGLI, uT: TEMPO, uLux: LUX, uLuxC: LUXC, uNeb: NEBBIA, uNebD: NEBD, uCubo: CUBO, uNoise: NOISET, uSpec: SPEC, uBuio: BUIO, uAmbA: AMBM, uAmbB: AMBB };
-export { BUIO, CUBO, SPEC };
+const CUBO = { value: null }, NOISET = { value: null }, SPEC = { value: 1 }, BUIO = { value: 1 }, GRIGIO = { value: 0 };
+export const CONDIVISI = { uSciogli: SCIOGLI, uT: TEMPO, uLux: LUX, uLuxC: LUXC, uNeb: NEBBIA, uNebD: NEBD, uCubo: CUBO, uNoise: NOISET, uSpec: SPEC, uBuio: BUIO, uGrigio: GRIGIO, uAmbA: AMBM, uAmbB: AMBB };
+export { BUIO, CUBO, SPEC, GRIGIO };
 export const QUALITA = { value: 1 };   // scende se il visore fatica: si accorciano le distanze
 
 // un rumore piccolo e ripetibile: costa una lettura, non cento operazioni
@@ -43,7 +43,7 @@ void main(){vUv=uv;vA=aA;vL=aL;vD=aD.xyz;vec4 w=vec4(position,1.);vec3 n=normal;
 #endif
   vP=w.xyz;vN=n;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FRAG = `
-uniform float uSciogli,uT,uSpec,uBuio,uLmax;uniform vec3 uLux,uLuxC,uNebD,uAmbA,uAmbB;uniform vec4 uNeb;uniform samplerCube uCubo;uniform sampler2D uNoise;
+uniform float uSciogli,uT,uSpec,uBuio,uGrigio,uLmax;uniform vec3 uLux,uLuxC,uNebD,uAmbA,uAmbB;uniform vec4 uNeb;uniform samplerCube uCubo;uniform sampler2D uNoise;
 #ifdef STRATI
 uniform sampler2DArray tD,tN;
 #else
@@ -100,7 +100,7 @@ void main(){
   vec3 c=alb*(1.-metal)*E+F*(env+E*min(sp,24.)*.55);
   // Lux, la sola luce che si muove
   vec3 l=uLux-vP;float q=dot(l,l);float att=max(0.,1.-q/49.);att=att*att/(q+.25);l*=inversesqrt(q+1e-4);float nl=max(dot(N,l),0.);c+=uLuxC*att*(alb*(1.-metal)*nl+F*pow(max(dot(N,normalize(V+l)),0.),mix(160.,10.,ruv))*mix(3.,.4,ruv));
-  c*=uBuio;
+  c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.92,.97,1.06),uGrigio)*uBuio;
 #ifdef STRATI
   c+=alb*emis*vec3(1.,.66,.34);
 #else

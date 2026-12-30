@@ -105,6 +105,19 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 #fine .bott{margin:4px 3px;display:inline-flex!important;align-items:center;vertical-align:middle;box-sizing:border-box}
 @media (max-width:700px){#sale{bottom:64px}#sale button{min-height:44px;padding:6px 10px}}
 @media (max-width:400px){#comandi .bott{padding:8px 9px;font-size:13px}}
+#barra-ril{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);z-index:4;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;width:max-content;max-width:calc(100vw - 24px)}
+body:has(#barra-ril.su) #joy,body:has(#cancello:not([hidden])) #joy,body.fuori #joy{display:none}.col-dito{display:none}@media (pointer:coarse){.col-dito{display:inline}.col-mouse{display:none}}
+#barra-ril.su{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#barra-ril>div{display:flex;gap:8px;justify-content:center}
+#barra-ril p{margin:9px 0 0;font:italic 400 15px/1.3 Crimson,Georgia,serif;color:#ecdcb8;text-shadow:0 1px 6px #000,0 0 2px #000}
+#voce{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);z-index:5;width:min(44rem,calc(100vw - 32px));text-align:center;font:italic 400 clamp(24px,3.4vw,40px)/1.25 Crimson,Georgia,serif;color:#ffe9bf;text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .6s;pointer-events:none}#voce.su{opacity:1}
+#oltre{position:fixed;right:16px;bottom:16px;z-index:5}
+@media (max-width:760px){#oltre{right:50%;bottom:78px;transform:translateX(50%)}#voce{bottom:24vh}}
+#cancello{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(4,5,10,.62);padding:16px}#cancello[hidden]{display:none}
+#cancello>div{width:min(34rem,100%);box-sizing:border-box;padding:26px 28px 24px;border:1px solid #d6ad5c;border-radius:16px;background:rgba(26,17,9,.95);text-align:center;color:#f4ead4;font:400 19px/1.4 Crimson,Georgia,serif}
+#cancello h2{margin:0 0 8px;font:400 34px/1.1 Fraunces,Georgia,serif;color:#ffd98c}#cancello p{margin:0 0 10px}#cancello .riga{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+#parola{flex:1 1 12rem;min-width:0;box-sizing:border-box;padding:9px 14px;border:1px solid #b98d3f;border-radius:999px;background:#120b05;color:#ffe9bf;font:700 20px/1.2 Instrument,Arial,sans-serif;letter-spacing:.22em;text-align:center;text-transform:uppercase}
+#detto{min-height:1.4em;font-style:italic;color:#e8c37a}#cancello .si-sa,#cancello.sa .no-sa{display:none}#cancello.sa .si-sa{display:block}
+#esci-fuori,#luce-fuori{margin-left:6px}body.fuori .dx>:not(#esci-fuori):not(#luce-fuori):not(#suono):not(#vr){display:none!important}
 </style>
 <script type="importmap">
 { "imports": {
@@ -118,7 +131,7 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
 <div class="barra">
   <a class="casa" href="../">Portali di Luce<small>Il viaggio nella mostra</small></a>
   <div id="dove" aria-live="polite"></div>
-  <div class="dx"><button class="bott" id="esci-canzone" type="button" hidden>Esci dalla canzone ✕</button><button class="bott" id="suono" type="button">Musica: sì</button><button class="bott" id="vr" type="button" hidden disabled>Entra nel visore</button></div>
+  <div class="dx"><button class="bott" id="luce-fuori" type="button" hidden>Torna con la sua luce ▸</button><button class="bott" id="esci-fuori" type="button" hidden>Esci ✕</button><button class="bott" id="esci-canzone" type="button" hidden>Esci dalla canzone ✕</button><button class="bott" id="suono" type="button">Musica: sì</button><button class="bott" id="vr" type="button" hidden disabled>Entra nel visore</button></div>
 </div>
 <div id="titolo" aria-live="polite"><small></small><b></b><i></i></div>
 <aside id="scheda" aria-live="polite"></aside>
@@ -129,6 +142,17 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
   <button class="bott" id="vaia" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="sale">Vai a ▴</button>
   <button class="bott" id="guida" type="button" hidden>↺ <span class="lungo">Riprendi la </span>visita guidata</button>
 </div>
+<div id="voce" aria-live="polite"></div>
+<button class="bott" id="oltre" type="button" hidden>Passa oltre ▸</button>
+<div id="cancello" role="dialog" aria-label="La battaglia" hidden><div>
+  <h2>La battaglia</h2><p>Attenzione, qui si svela il momento più alto del romanzo.</p>
+  <p class="no-sa">Si entra con la parola che la maschera fa apparire nel libro.</p>
+  <div class="no-sa riga"><input id="parola" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="La parola"><button class="bott" id="c-entra" type="button">Entra ▸</button></div>
+  <p class="si-sa">La porta ti riconosce: puoi entrare.</p><p class="si-sa"><button class="bott" id="c-sa" type="button">Entra nella battaglia ▸</button></p>
+  <p id="detto" aria-live="polite"></p>
+  <div class="riga"><button class="bott" id="c-assaggio" type="button">Guarda la marea che arriva</button><button class="bott" id="c-oltre" type="button">Passa oltre ▸</button></div>
+</div></div>
+<div id="barra-ril"><div><button class="bott" id="ril-entra" type="button">Entra nella foto ▸</button><button class="bott" id="ril-esci" type="button">Torna alla foto ✕</button></div><p><span class="col-mouse">Muovi il mouse</span><span class="col-dito">Trascina il dito o inclina il telefono</span> per girarci intorno. La profondità è un’interpretazione artistica: la foto vera è quella piatta.</p></div>
 <div id="sale" role="dialog" aria-label="Vai a una sala" hidden></div>
 <div id="joy" hidden aria-label="Cerchio per camminare"><span></span></div>
 <div id="aiuto" aria-live="polite"></div>
@@ -145,13 +169,14 @@ html,body{margin:0;height:100%;background:#0c0704;overflow:hidden;color:var(--cr
     <p>Lux ti guida attraverso le ottanta foto del cielo di «Portali di Luce». La biblioteca, a ogni era, diventa il mondo di quel tempo.</p>
     <p class="piccolo">Circa quindici minuti, con la musica. Davanti a ogni foto il viaggio si ferma: leggi il cartellino, guarda il video del portale (con «Salta» si va avanti), ingrandisci la foto, poi si riparte da solo. Trascina per guardarti intorno, frecce ◂ ▸ per andare avanti o indietro. Puoi anche camminare da solo nella sala: W A S D o le frecce ↑ ↓, sul telefono il cerchio in basso; «Riprendi la visita guidata» ti riporta da Lux. Con «Vai a» scegli subito la sala che vuoi. Alla fine del viale innevato si apre il portone di casa: lì comincia la canzone.</p>
     <p class="piccolo">Con il visore: premi «Entra nel visore» qui sotto (non il pulsante VR del browser); levetta sinistra per camminare, destra per girarti; punta e premi il grilletto per scegliere una foto, un pulsante o il punto del pavimento dove andare. B o Y fa un passo indietro: esce dal video, chiude il cartellino, apre il menù. Con «Ingrandisci» la foto si apre grande: grilletto o levetta destra per avvicinarti, levetta sinistra per spostarti. Nel menù, in basso davanti a te, ci sono «Vai a», per scegliere la sala, e «Esci dal VR».</p>
+    <p class="piccolo">Dal cartellino di ogni foto: «In rilievo» le dà profondità dentro la cornice, «Entra nella foto» ti porta tra le sue stelle, «Viaggia con la luce» percorre gli anni fino all’evento sulla Terra. Se le foto si spengono, fermati a guardarle. E, prima della fine, serve una parola: è nascosta nel libro.</p>
     <p class="piccolo">Sopra la volta di vetro c'è il cielo vero di questo momento sopra l'Italia (stelle e costellazioni da d3-celestial di Olaf Frohn, Via Lattea da NASA/Goddard SVS). Pietre, piante e arredi nascono anche da modelli di Poly Haven (CC0).</p>
     <button class="bott" id="vr-porta" type="button" hidden disabled>Preparo il visore…</button>
     <button class="bott" id="parti" type="button" disabled>Preparo la biblioteca…</button>
     <div class="stato" id="stato"></div>
   </div>
 </div>
-<script type="module" src="viaggio.js?v=15"></script>
+<script type="module" src="viaggio.js?v=18"></script>
 <script src="../../stile/menu.js" defer></script>
 </body>
 </html>
