@@ -1,7 +1,7 @@
 // Fuori dalla sala (30 dicembre 2026): il rilievo nella cornice, l'ingresso nella foto, il viaggio della luce, Lux sulla mano, i suoni nel loro punto.
 // Il motore (viaggio.js) passa qui i suoi pezzi: questo file tiene insieme gli effetti, non la visita.
 import * as THREE from 'three';
-import { Foto3D, Rilievo, Dentro, Raggio, quantoFa } from './foto3d.js?v=1';
+import { Foto3D, Rilievo, Dentro, Raggio, quantoFa } from './foto3d.js?v=2';
 import { Suoni } from './suoni.js?v=1';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, lerp = (a, b, k) => a + (b - a) * k;
 
