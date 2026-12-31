@@ -116,7 +116,7 @@ body:has(#barra-ril.su) #joy,body:has(#cancello:not([hidden])) #joy,body.fuori #
 #cancello>div{width:min(34rem,100%);box-sizing:border-box;padding:26px 28px 24px;border:1px solid #d6ad5c;border-radius:16px;background:rgba(26,17,9,.95);text-align:center;color:#f4ead4;font:400 19px/1.4 Crimson,Georgia,serif}
 #cancello h2{margin:0 0 8px;font:400 34px/1.1 Fraunces,Georgia,serif;color:#ffd98c}#cancello p{margin:0 0 10px}#cancello .riga{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
 #parola{flex:1 1 12rem;min-width:0;box-sizing:border-box;padding:9px 14px;border:1px solid #b98d3f;border-radius:999px;background:#120b05;color:#ffe9bf;font:700 20px/1.2 Instrument,Arial,sans-serif;letter-spacing:.22em;text-align:center;text-transform:uppercase}
-#detto{min-height:1.4em;font-style:italic;color:#e8c37a}#cancello .si-sa,#cancello.sa .no-sa{display:none}#cancello.sa .si-sa{display:block}
+#detto{min-height:1.4em;font-style:italic;color:#e8c37a}
 #esci-fuori,#luce-fuori{margin-left:6px}body.fuori .dx>:not(#esci-fuori):not(#luce-fuori):not(#suono):not(#vr){display:none!important}
 </style>
 <script type="importmap">
@@ -146,9 +146,8 @@ body:has(#barra-ril.su) #joy,body:has(#cancello:not([hidden])) #joy,body.fuori #
 <button class="bott" id="oltre" type="button" hidden>Passa oltre ▸</button>
 <div id="cancello" role="dialog" aria-label="La battaglia" hidden><div>
   <h2>La battaglia</h2><p>Attenzione, qui si svela il momento più alto del romanzo.</p>
-  <p class="no-sa">Si entra con la parola che la maschera fa apparire nel libro.</p>
-  <div class="no-sa riga"><input id="parola" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="La parola"><button class="bott" id="c-entra" type="button">Entra ▸</button></div>
-  <p class="si-sa">La porta ti riconosce: puoi entrare.</p><p class="si-sa"><button class="bott" id="c-sa" type="button">Entra nella battaglia ▸</button></p>
+  <p>Si entra con la parola che la maschera fa apparire nel libro.</p>
+  <div class="riga"><input id="parola" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="La parola"><button class="bott" id="c-entra" type="button">Entra ▸</button></div>
   <p id="detto" aria-live="polite"></p>
   <div class="riga"><button class="bott" id="c-assaggio" type="button">Guarda la marea che arriva</button><button class="bott" id="c-oltre" type="button">Passa oltre ▸</button></div>
 </div></div>
@@ -176,7 +175,7 @@ body:has(#barra-ril.su) #joy,body:has(#cancello:not([hidden])) #joy,body.fuori #
     <div class="stato" id="stato"></div>
   </div>
 </div>
-<script type="module" src="viaggio.js?v=18"></script>
+<script type="module" src="viaggio.js?v=28"></script>
 <script src="../../stile/menu.js" defer></script>
 </body>
 </html>

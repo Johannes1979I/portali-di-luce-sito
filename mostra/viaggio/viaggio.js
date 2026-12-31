@@ -13,7 +13,7 @@ import * as M3 from './mondo3d.js?v=12';
 import { Canzone } from './canzone.js?v=1';
 import { creaAltrove } from './altrove.js?v=2';
 import { creaRumore, creaVoce } from './rumore.js?v=2';
-import { creaBattaglia } from './battaglia.js?v=3';
+import { creaBattaglia } from './battaglia.js?v=13';
 
 const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
