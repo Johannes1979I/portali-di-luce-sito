@@ -84,7 +84,7 @@ export class Dentro {
   constructor(F, m) {
     this.F = F; this.m = m; this.scena = new THREE.Scene(); this.scena.background = new THREE.Color(0x010103); this.g = new THREE.Group(); this.scena.add(this.g); this.t = 0;
     const I = m.I, U = this.U = { tC: { value: m.cielo }, tP: { value: m.prof }, uH: F.uH, uT: F.uT, uVolo: { value: -26 }, uK: { value: 1 }, uE: { value: 0 }, uC: { value: new THREE.Vector2(...I.centro) }, uS: { value: new THREE.Vector2() } };
-    const z = m.n === '72' ? 4.6 : I.tipo === 'galassia' ? Math.max(.62, (I.zoom || 1) * .8) : I.zoom || 1; U.uS.value.set(1 / (SPAN * z), m.ar / (SPAN * z)); this.globo = I.tipo === 'globo' && m.n !== '72';
+    const z = m.n === '72' ? .085 / I.raggi[0] : I.tipo === 'galassia' ? Math.max(.62, (I.zoom || 1) * .8) : I.zoom || 1; U.uS.value.set(1 / (SPAN * z), m.ar / (SPAN * z)); this.globo = I.tipo === 'globo' && m.n !== '72';
     if (this.globo) this.faiGlobo(I, U); else this.faiCielo(I, U, z);
     const a = polvereDiStelle(this.globo ? (F.leggero ? 1100 : 2600) : F.leggero ? 500 : 1300, 7, 70, { ...U, uVolo: { value: 0 } }, 11 + +m.n); a.renderOrder = -1; a.frustumCulled = false; this.g.add(a);
     // un soffio di pulviscolo vicinissimo: dà il senso dello spazio appena si muove la testa
