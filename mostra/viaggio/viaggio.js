@@ -11,9 +11,9 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as M3 from './mondo3d.js?v=12';
 import { Canzone } from './canzone.js?v=1';
-import { creaAltrove } from './altrove.js?v=3';
+import { creaAltrove } from './altrove.js?v=7';
 import { creaRumore, creaVoce } from './rumore.js?v=2';
-import { creaBattaglia } from './battaglia.js?v=13';
+import { creaBattaglia } from './battaglia.js?v=14';
 
 const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);

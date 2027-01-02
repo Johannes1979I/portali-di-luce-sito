@@ -9,12 +9,12 @@ const caso = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // ---------- i materiali di una foto ----------
 export class Foto3D {
   constructor(renderer, LEGGERO, base = 'asset/rilievo/') { this.r = renderer; this.leggero = LEGGERO; this.base = base; this.memoria = new Map(); this.uH = { value: 900 }; this.uT = { value: 0 }; }
-  async indice() { return this.I || (this.I = await fetch(this.base + 'indice.json?v=3').then(r => r.json())); }
+  async indice() { return this.I || (this.I = await fetch(this.base + 'indice.json?v=6').then(r => r.json())); }
   async carica(n) {
     if (this.memoria.has(n)) return this.memoria.get(n);
     const p = (async () => {
       const I = (await this.indice())[n], im = async (u, srgb) => { const b = await createImageBitmap(await (await fetch(this.base + u)).blob(), { imageOrientation: 'flipY' }), t = new THREE.Texture(b); t.flipY = false; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; if (srgb) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; } else { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } t.needsUpdate = true; this.r.initTexture(t); return t; };
-      const [cielo, prof, bin] = await Promise.all([im(n + '.webp?v=3', true), im(n + '-p.webp?v=3', false), fetch(this.base + n + '.bin?v=3').then(r => r.arrayBuffer())]);
+      const [cielo, prof, bin] = await Promise.all([im(n + '.webp?v=6', true), im(n + '-p.webp?v=6', false), fetch(this.base + n + '.bin?v=6').then(r => r.arrayBuffer())]);
       const N = bin.byteLength / 8, d = new DataView(bin), S = []; for (let k = 0; k < N; k++) S.push([d.getUint16(k * 8, true) / 65535, d.getUint16(k * 8 + 2, true) / 65535, d.getUint8(k * 8 + 4) / 255, d.getUint8(k * 8 + 5) / 255, d.getUint8(k * 8 + 6) / 255, d.getUint8(k * 8 + 7) / 255]);
       return { n, I, cielo, prof, stelle: S, ar: cielo.image.width / cielo.image.height };
     })();

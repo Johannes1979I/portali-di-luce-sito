@@ -1,7 +1,7 @@
 // Fuori dalla sala (30 dicembre 2026): il rilievo nella cornice, l'ingresso nella foto, il viaggio della luce, Lux sulla mano, i suoni nel loro punto.
 // Il motore (viaggio.js) passa qui i suoi pezzi: questo file tiene insieme gli effetti, non la visita.
 import * as THREE from 'three';
-import { Foto3D, Rilievo, Dentro, Raggio, quantoFa } from './foto3d.js?v=2';
+import { Foto3D, Rilievo, Dentro, Raggio, quantoFa } from './foto3d.js?v=5';
 import { Suoni } from './suoni.js?v=1';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, lerp = (a, b, k) => a + (b - a) * k;
 
@@ -76,7 +76,7 @@ export function creaAltrove(V) {
       if (o.annulla || o.fallita || t > 25) { o.fase = 'torna'; o.t = 0; if (X.ril) chiudiRilievo(true); $('#joy').style.visibility = ''; return false; } if (t > D && o.pronta) passa(o); else return false;
     }
     if (o.fase === 'torna') { camera.getWorldDirection(v1); canz.luce(1 - sm(.1, 1.3, t), v1); if (t > 1.35) finita(o); return false; }
-    if (!vr) camera.quaternion.slerp(q1.setFromEuler(eu.set(occhio.pitch + (o.alza || 0), occhio.yaw, 0, 'YXZ')), 1 - Math.pow(.002, dt));
+    if (!vr) camera.quaternion.slerp(q1.setFromEuler(eu.set(occhio.pitch + (o.alza || 0), occhio.yaw, o.rolla || 0, 'YXZ')), 1 - Math.pow(.002, dt));
     if (o.riposa && !--o.riposa) { posto(o); if (vr && o.bott && o.fase === 'dentro') { scenaBarra(o, o.bott); barraF.mesh.visible = true; } }
     F.misura(vr); F.uT.value += dt; if (!vr) X.mouse.lerp(X.mira, 1 - Math.exp(-dt * 2)); if (vr) { rig.updateMatrixWorld(true); V.levette(dt); V.aggiornaRaggi(); }
     const va = o.p0 ? o.aggiorna(dt, vr, X.mouse) : true; if (va === false && o.fase === 'dentro') esci();
