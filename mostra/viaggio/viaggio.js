@@ -806,7 +806,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let schedaDi = null;
 function mostraScheda(e) {
   const f = e.f, s = f.scatto || {};
-  const sc = [s.data, s.telescopio, s.camera, s.filtri, s.integrazione && 'integrazione ' + s.integrazione].filter(Boolean).join(' · ');
+  const sc = [s.data, s.telescopio, s.camera, s.filtri, s.integrazione && 'integrazione ' + s.integrazione, s.credito].filter(Boolean).join(' · ');
   $('#scheda').innerHTML = `<div class="num">Portale ${parseInt(f.n, 10)} · ${esc(ere[e.i].p.num)}</div><h2>${esc(f.nome)}</h2>
     <p class="meta">${esc(f.costellazione)} · ${esc(f.distanza)}</p><p class="part">${esc(f.voce || 'La luce è partita')} ${esc(f.partenza)}</p>
     <h3>NEL CIELO</h3><p>${esc(f.scienza)}</p><h3>SULLA TERRA</h3><p>${f.sigillo ? 'Questo portale si apre leggendo il libro.' : esc(f.storia)}</p>
