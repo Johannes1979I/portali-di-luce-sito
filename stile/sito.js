@@ -1,7 +1,7 @@
 (()=>{const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // le pagine inglesi (in /en/) usano gli stessi file: la lingua viene da <html lang>, la radice del sito dal foglio di stile
-const EN=document.documentElement.lang==='en',RAD=($('link[href$="stile/sito.css"]')||{href:'/stile/sito.css'}).href.replace(/stile\/sito\.css$/,'');
+const EN=document.documentElement.lang==='en',RAD=($('link[href*="stile/sito.css"]')||{href:'/stile/sito.css'}).href.replace(/stile\/sito\.css(\?.*)?$/,'');
 const T=EN?{tr:'Portals of Light trailer',vp:'Portal video',ch:'Close',uno:'One portal',n:' portals',zero:'No portals: try another word.',sera:'the night of the photo',di:'the distance',din:'the distance, uncertain estimate',ap:'Open portal ',gu:'See portal '}:{tr:'Trailer di Portali di Luce',vp:'Video del portale',ch:'Chiudi',uno:'Un portale',n:' portali',zero:'Nessun portale: prova con un’altra parola.',sera:'la sera della foto',di:'la distanza',din:'la distanza, stima incerta',ap:'Apri il portale ',gu:'Guarda il portale '};
 // indirizzo email composto qui, così i programmi che raccolgono indirizzi non lo trovano nella pagina
 $$('.posta').forEach(a=>{const{u,d,o,c}=a.dataset,q=[o&&'subject='+encodeURIComponent(o),c&&'body='+encodeURIComponent(c)].filter(Boolean).join('&');a.href='mailto:'+u+'@'+d+(q?'?'+q:'');if(a.dataset.mostra!==undefined)a.textContent=u+'@'+d});
